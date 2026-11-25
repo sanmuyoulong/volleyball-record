@@ -1,0 +1,145 @@
+<!doctype html><html lang="zh-CN"><head><!--
+MIT License
+
+Copyright (c) 2026 Enes Ozturk
+
+The SVG drawing helpers in ui-control-dimensions.html are adapted from
+https://github.com/enesozturk/dimensional-drawing
+skills/dimensional-drawing/examples/card-sheet.html
+commit 5c457437c8c83524308aad3b7443e81adcc13153.
+This notice applies to those drawing helpers. The application keeps its own license.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UI-CONTROL-001 · 按钮尺寸规范</title><style>
+/* Layout: one Apple-style dimensional drawing sheet (notes · section · plan · tables · details · layouts · title block), black on white, single light theme by design. */
+:root{--paper:#ececec;--sheet:#ffffff;--ink:#111;--ink2:#444;--ink3:#7a7a7a;--fill:#f3f3f3;--fill2:#e6e6e6;--f:'Arimo','Helvetica Neue',Helvetica,Arial,sans-serif;color-scheme:light}
+body{background:var(--paper);color:var(--ink);font-family:var(--f)}
+.wrap{max-width:1760px;margin:0 auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.scroll{overflow-x:auto;background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+svg{display:block;width:100%;min-width:1100px;height:auto}
+.tb{background:var(--sheet);border:1.5px solid var(--ink);display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;margin-bottom:24px}
+.tb>div{border-right:1px solid #d0d0d0;border-bottom:1px solid #d0d0d0;padding:10px 12px;min-width:0}
+.tb .big{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.tb h1{font-size:clamp(26px,4vw,40px);line-height:1;margin:0;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.lbl{text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--ink3);font-weight:600}
+.tb .v{font-size:13px;margin-top:2px;font-variant-numeric:tabular-nums}
+.tb .notes{grid-column:1/-1;border-right:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 24px;font-size:13px;color:var(--ink2)}
+.tb .notes ol{margin:4px 0 0;padding-left:18px}
+.tb .figs{grid-column:1/-1;border-right:0;border-bottom:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px}
+.tb .figs .v{font-size:17px}
+@media (max-width:640px){.tb{grid-template-columns:1fr 1fr}.tb .big{grid-column:1/-1;grid-row:auto}}
+.sheetwrap{margin-bottom:28px}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);padding:10px 2px 0}
+.foot b{font-weight:600;color:var(--ink)}
+/* drawing */
+.u{font-family:var(--f);text-transform:uppercase;letter-spacing:.07em}
+.border{fill:none;stroke:var(--ink);stroke-width:1.2}
+.obj{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.well{fill:var(--fill);stroke:var(--ink);stroke-width:1}
+.slot{fill:none;stroke:var(--ink2);stroke-width:.8;stroke-dasharray:4 3}
+.hug{fill:var(--fill2);stroke:var(--ink);stroke-width:1}
+.thin{fill:none;stroke:var(--ink);stroke-width:.8}
+.ph{fill:none;stroke:var(--ink3);stroke-width:.8;stroke-dasharray:14 3 3 3}
+.cl{fill:none;stroke:var(--ink3);stroke-width:.7;stroke-dasharray:16 3 2 3}
+.cut{stroke:var(--ink);stroke-width:2}
+.dl{stroke:var(--ink);stroke-width:.7;fill:none}
+.ext{stroke:var(--ink);stroke-width:.55;fill:none}
+.arrow{fill:var(--ink)}
+.hl{stroke:var(--ink2);stroke-width:.7}
+.hs{stroke:var(--ink);stroke-width:.8}
+.env{fill:none;stroke:var(--ink);stroke-width:.8;stroke-dasharray:10 3 2 3}
+.dt{font:400 11px var(--f);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round}
+.dts{font:400 9.5px var(--f);fill:var(--ink2);letter-spacing:.06em;text-transform:uppercase;paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
+.sl{font:400 9px var(--f);fill:var(--ink2);letter-spacing:.08em;text-transform:uppercase}
+.nt{font:400 11.5px var(--f);fill:var(--ink);letter-spacing:.06em;text-transform:uppercase}
+.nth{font:700 13px var(--f);fill:var(--ink);letter-spacing:.06em}
+.vt{font:400 12px var(--f);fill:var(--ink);letter-spacing:.1em;text-transform:uppercase}
+.vtb{font:400 20px var(--f);fill:var(--ink);letter-spacing:.06em}
+.nb{fill:var(--sheet);stroke:var(--ink);stroke-width:.9}
+.nbt{font:400 9.5px var(--f);fill:var(--ink)}
+.lead{stroke:var(--ink);stroke-width:.7;fill:none}
+.dot{fill:var(--ink)}
+.th{font:400 10.5px var(--f);fill:var(--ink);letter-spacing:.05em;text-transform:uppercase}
+.tc{font:400 10.5px var(--f);fill:var(--ink)}
+.tbk{font:400 7px var(--f);fill:var(--ink2);letter-spacing:.04em;text-transform:uppercase}
+.tbt{font:700 15px var(--f);fill:var(--ink)}
+.tbv{font:400 17px var(--f);fill:var(--ink);letter-spacing:.06em}
+
+/* title block restyled to match the drawing sheet: thin black rules, plain caps lettering */
+.tb{border:1.2px solid var(--ink);border-radius:16px;overflow:hidden}
+.tb>div{border-right:.8px solid var(--ink);border-bottom:.8px solid var(--ink);padding:10px 14px}
+.tb>div:nth-child(4),.tb>div:nth-child(7){border-right:0}
+.tb .lbl{font-size:9.5px;font-weight:400;letter-spacing:.06em;color:var(--ink2)}
+.tb h1{font-weight:400;letter-spacing:.1em;font-size:clamp(28px,4vw,44px);margin-top:4px}
+.tb .v{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.tb .big .v{font-size:11px;color:var(--ink2);line-height:1.6}
+.tb .notes{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);line-height:1.9}
+.tb .notes ol{padding-left:20px}
+.tb .nh{font-weight:700;font-size:13px;letter-spacing:.06em}
+.tb .nh span{font-weight:400;font-size:11.5px;margin-left:6px}
+.tb .figs>div{border-left:.8px solid var(--ink);padding-left:14px}
+.tb .figs>div:first-child{border-left:0;padding-left:0}
+.tb .figs .v{font-size:18px;letter-spacing:.06em;text-transform:none;margin-top:4px}
+.foot{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.foot b{font-weight:700}
+
+body{padding:28px;background:#eee;color:#111;font-family:Arial,'Microsoft YaHei',sans-serif}.drawing{max-width:1740px;margin:auto}.spec-head{border:1.2px solid #111;border-radius:16px;overflow:hidden;margin-bottom:20px;background:white}.spec-title{display:flex;justify-content:space-between;gap:24px;padding:24px 28px;border-bottom:1px solid #111}.spec-title h1{font-size:25px;font-weight:400;letter-spacing:.08em;margin:0 0 12px}.spec-title p{font-size:12px;margin:0;line-height:1.8}.spec-notes{padding:20px 28px;font-size:12px;line-height:1.9}.key-vars{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #111}.key-vars div{padding:15px;border-right:1px solid #111;font-size:11px;line-height:1.8}.key-vars div:last-child{border:0}.scroll{overflow:auto;background:white;border-radius:16px}svg{display:block;width:100%;min-width:1100px}.foot{display:flex;justify-content:space-between;padding-top:10px;font-size:11px}
+</style></head><body><main class="drawing"><header class="spec-head"><div class="spec-title"><div><h1>PRIMARY ACTION · ARCHITECTURE</h1><p>交互预览按钮：桌面、手机、点击区域与状态。仅表达结构，文案与配色不在图纸范围内。</p></div><p>DWG NO. UI-CONTROL-001<br>REV 01 · SHEETS 1<br>UNITS CSS PX · SCALE AS NOTED<br>SOURCE src/home-demo.js / styles.css</p></div><div class="spec-notes">NOTES: (UNLESS OTHERWISE SPECIFIED)<br>1. 尺寸来自浏览器实际计算样式，覆盖 1440 / 1024 / 768 / 390 / 320 视口；不按图缩放取值。<br>2. HUG 表示由内容确定，不给文字宽度标注固定尺寸。图中槽位不代表真实文案。<br>3. 手机视口 ≤ 700；H1 = max(min-height, 2·S2 + I1)。未指定的尺寸保留 [TBD]。<br>4. 禁用状态停止加分；重置恢复初始状态。减少动态效果时直接更新数值。</div><div class="key-vars"><div>H1 · control-h<br>46</div><div>T1 · touch-min<br>44</div><div>S1 · pad-inline<br>21 / 16</div><div>S2 · pad-block<br>12</div><div>R1 · radius<br>7</div><div>W1 · width<br>HUG</div></div></header><div class="scroll"><svg id="sh1" viewBox="0 0 1700 1060" role="img" aria-label="按钮组件尺寸图，含桌面和手机版、尺寸表、圆角细节、点击区域和状态说明"></svg></div><footer class="foot"><span>2026-11-13 | UI COMPONENT REFERENCE</span><span>PRIMARY ACTION, ARCHITECTURE | 1</span></footer></main><script>
+(function(){
+const NS='http://www.w3.org/2000/svg';let sv,A,HAT,uid=0;
+function mk(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)if(a[k]!=null)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+function tx(x,y,s,c,a,p){const t=mk('text',Object.assign({x:x,y:y,class:c||'dt'},a||{}),p);t.textContent=s;return t}
+function begin(id){sv=document.getElementById(id);sv.innerHTML='';const n=uid++;const d=mk('defs',{});const m=mk('marker',{id:'ar'+n,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'},d);mk('path',{d:'M0,1.7 L10,5 L0,8.3 z',class:'arrow'},m);
+ const pt=mk('pattern',{id:'hat'+n,width:5,height:5,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},d);mk('line',{x1:0,y1:0,x2:0,y2:5,class:'hl'},pt);A='url(#ar'+n+')';HAT='url(#hat'+n+')';rr(20,20,1660,1020,16,'border')}
+
+/* ---- kit ---- */
+function dimH(x1,x2,y,e1,e2,l,o){o=o||{};[[x1,e1],[x2,e2]].forEach(([x,e])=>{if(e==null)return;const s=Math.sign(y-e)||1;mk('line',{x1:x,y1:e+s*3,x2:x,y2:y+s*5,class:'ext'})});
+ if(x2-x1>=28)mk('line',{x1:x1,y1:y,x2:x2,y2:y,class:'dl','marker-start':A,'marker-end':A});else{mk('line',{x1:x1-13,y1:y,x2:x1,y2:y,class:'dl','marker-end':A});mk('line',{x1:x2+13,y1:y,x2:x2,y2:y,class:'dl','marker-end':A});mk('line',{x1:x1,y1:y,x2:x2,y2:y,class:'dl'})}
+ tx((x1+x2)/2+(o.dx||0),(o.below?y+13:y-4)+(o.dy||0),l,o.c||'dt',{'text-anchor':'middle'})}
+function dimV(y1,y2,x,e1,e2,l,o){o=o||{};[[y1,e1],[y2,e2]].forEach(([y,e])=>{if(e==null)return;const s=Math.sign(x-e)||1;mk('line',{x1:e+s*3,y1:y,x2:x+s*5,y2:y,class:'ext'})});
+ if(y2-y1>=28)mk('line',{x1:x,y1:y1,x2:x,y2:y2,class:'dl','marker-start':A,'marker-end':A});else{mk('line',{x1:x,y1:y1-13,x2:x,y2:y1,class:'dl','marker-end':A});mk('line',{x1:x,y1:y2+13,x2:x,y2:y2,class:'dl','marker-end':A});mk('line',{x1:x,y1:y1,x2:x,y2:y2,class:'dl'})}
+ const c=(y1+y2)/2;if(o.side){const r=o.side==='r';tx(r?x+6:x-6,c+4,l,o.c||'dt',{'text-anchor':r?'start':'end'})}else tx(x-5,c,l,o.c||'dt',{'text-anchor':'middle',transform:'rotate(-90 '+(x-5)+' '+c+')'})}
+function callout(px,py,ex,ey,l,dir,c){const s=dir||(ex>=px?1:-1);mk('circle',{cx:px,cy:py,r:1.8,class:'dot'});mk('polyline',{points:px+','+py+' '+ex+','+ey+' '+(ex+s*10)+','+ey,class:'lead'});tx(ex+s*14,ey+4,l,c||'dt',{'text-anchor':s>0?'start':'end'})}
+function rad(cx,cy,r,c,l,L){const sx=c.includes('l')?-1:1,sy=c.includes('t')?-1:1;const ox=cx-sx*r,oy=cy-sy*r;const px=ox+sx*r*Math.SQRT1_2,py=oy+sy*r*Math.SQRT1_2;callout(px,py,px+sx*L,py+sy*L,l,sx)}
+function nb(x,y,n){mk('rect',{x:x-6,y:y-6,width:12,height:12,class:'nb'});tx(x,y+3.5,String(n),'nbt',{'text-anchor':'middle'})}
+function rr(x,y,w,h,r,c){return mk('rect',{x:x,y:y,width:w,height:h,rx:r,class:c})}
+function slotLabel(x,y,w,h,l,al){tx(al==='l'?x+6:x+w/2,y+h/2+3.2,l,'sl',{'text-anchor':al==='l'?'start':'middle'})}
+function title(x,y,t,s){tx(x,y,t,'vt',{'text-anchor':'middle'});if(s)tx(x,y+14,s,'dts',{'text-anchor':'middle'})}
+function notes(list,extra){const NX=50,NY=58;tx(NX,NY,'NOTES:','nth');tx(NX+62,NY,'(UNLESS OTHERWISE SPECIFIED)','nt');
+ list.forEach(([n,t],i)=>{const y=NY+30+i*24;if(n){nb(NX+6,y-4,n);tx(NX+22,y,t,'nt')}else tx(NX,y,t,'nt')})}
+function table(x,y,ttl,rows){const ws=[40,88,96],rh=17;tx(x,y-8,ttl,'vt');
+ const all=[['Code','Variable','Value']].concat(rows);all.forEach((r,i)=>{let cx2=x;r.forEach((c,j)=>{mk('rect',{x:cx2,y:y+i*rh,width:ws[j],height:rh,class:'thin'});tx(cx2+(j?ws[j]/2:6),y+i*rh+12,c,i?'tc':'th',{'text-anchor':j?'middle':'start'});cx2+=ws[j]})});return y+all.length*rh+36}
+function detailRef(cx,cy,r,lbl,lx,ly){mk('circle',{cx:cx,cy:cy,r:r,class:'ph'});const a=Math.atan2(ly-cy,lx-cx);mk('line',{x1:cx+r*Math.cos(a),y1:cy+r*Math.sin(a),x2:lx,y2:ly,class:'lead'});tx(lx+(lx<cx?-4:4),ly+4,lbl,'dts',{'text-anchor':lx<cx?'end':'start'})}
+
+begin('sh1');
+notes([[1,'ALL VALUES IN CSS PX AT 1X'],[2,'W1 = HUG; LABEL WIDTH IS CONTENT'],[3,'MOBILE: VIEWPORT <= 700'],[4,'T1 IS THE MINIMUM HIT AREA'],[5,'REDUCED MOTION: NO SCORE ANIMATION']]);
+function control(x,y,s,mobile){const w=mobile?103:121,h=46,p=mobile?16:21,g=mobile?7:11;rr(x,y,w*s,h*s,7*s,'obj');rr(x+p*s,y+13*s,20*s,20*s,0,'hug');rr(x+(p+20+g)*s,y+16*s,(w-2*p-20-g)*s,14*s,0,'slot');slotLabel(x,y+h*s+20,w*s,20,'ICON · FIXED / LABEL · HUG');dimH(x,x+w*s,y-35,y,y,'W1');dimV(y,y+h*s,x+w*s+35,x+w*s,x+w*s,'H1',{side:'r'});dimH(x,x+p*s,y+h*s+65,y+h*s,y+h*s,'S1');dimH(x+p*s+20*s,x+(p+20+g)*s,y-70,y,y,'G1');return {w:w*s,h:h*s};}
+title(850,95,'PLAN A · DESKTOP','PROPORTIONAL SCHEMATIC · DETAIL SCALE 3:1');control(650,220,3,false);
+title(850,520,'PLAN B · MOBILE','PROPORTIONAL SCHEMATIC · DETAIL SCALE 3:1');control(650,645,3,true);
+let ty=table(1310,105,'SPACING',[['S1','pad-inline','21 / 16'],['S2','pad-block','12'],['G1','icon-gap','11 / 7']]);
+ty=table(1310,ty,'SIZE',[['H1','control-h','46'],['I1','icon-line','20'],['T1','touch-min','44'],['W1','width','HUG'],['B','border','0']]);
+ty=table(1310,ty,'RADIUS / FOCUS',[['R1','radius','7'],['B2','focus-line','3'],['S3','focus-offset','4']]);
+table(1310,ty,'RESPONSIVE',[['V1','mobile-max','700'],['F1','font-size','12 / 11']]);
+title(260,370,'DETAIL C · RADIUS','R1 · SHARED CORNER GEOMETRY');rr(120,405,270,140,42,'obj');rad(120,405,42,'tl','R1',35);detailRef(130,417,40,'DETAIL C',460,420);
+title(260,640,'HIT AREA','T1 MINIMUM · H1 ACTUAL');rr(125,680,240,132,21,'ph');rr(125,677,240,138,21,'obj');dimV(677,815,405,365,365,'H1');dimV(680,812,85,125,125,'T1');
+title(850,895,'STATES · SAME GEOMETRY','REST / FOCUS / DISABLED · COLOR OUT OF SCOPE');rr(620,935,115,46,7,'obj');rr(790,935,115,46,7,'obj');rr(783,928,129,60,10,'thin');rr(960,935,115,46,7,'well');
+title(677,1006,'REST');title(847,1006,'FOCUS');title(1017,1006,'DISABLED');
+})();
+</script></body></html>

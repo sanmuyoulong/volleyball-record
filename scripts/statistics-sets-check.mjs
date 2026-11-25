@@ -55,7 +55,7 @@ try {
   await page.screenshot({ path: `tmp/sets-check/${offline ? "offline" : "web"}-desktop.png`, fullPage: true, animations: "disabled" });
   await page.setViewportSize({ width: 390, height: 844 }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.locator(".statistics-set-selector").screenshot({ path: `tmp/sets-check/${offline ? "offline" : "web"}-mobile.png`, animations: "disabled" });
-  await page.getByText("另存到控制台", { exact: true }).click(); await page.locator("#enter-demo").click(); await page.getByText("确认另存为独立比赛", { exact: true }).click(); await page.getByText("主队技术统计", { exact: true }).click(); await page.locator(".statistics-table").waitFor();
+  await page.getByText("另存到控制台", { exact: true }).click(); await page.locator("#fill-demo").click(); await page.locator("#enter-demo").click(); await page.getByText("确认另存为独立比赛", { exact: true }).click(); await page.getByText("主队技术统计", { exact: true }).click(); await page.locator(".statistics-table").waitFor();
   d = await read(); assert.equal(d.setStatistics.buckets["1"].players[2].attack.success, 2); assert.equal(d.setStatistics.buckets["2"].players[2].attack.error, 1);
   assert.deepEqual(errors, []);
   console.log(`${offline ? "Offline" : "Web"} per-set statistics passed: migration, five skills, setters, attribution, scope undo, totals readonly, backup, report, mobile, managed match${pdf ? ", PDF" : ""}.`);

@@ -59,12 +59,26 @@ import { normalizeRosterRows, parseRosterFile } from "./roster-import.js";
 import { currentRule, rotationLabels, selectCompetitionProfile } from "./state.js";
 import { COURT_SOURCES, courtPolicyLabel, courtPolicyDescription, needsDecidingCourtChoice, scoreTeamOrder } from "./court-sides.js";
 
+import { pointCell } from "./point-strip.js";
+
+let renderedScreen;
+let scoreViewOverride;
+let hideGuidance = false;
+try { hideGuidance = localStorage.getItem("volley-hide-score-hint") === "1"; } catch {}
+const wideSheet = matchMedia("(min-width: 840px) and (orientation: landscape)");
+wideSheet.addEventListener("change", () => {
+  if (!scoreViewOverride && app.querySelector("#score-content")) renderScore();
+});
+
 export function render() {
+  const screenChanged = renderedScreen !== state.screen;
   modalRoot.replaceChildren();
   if (state.screen === "record") renderRecordEntry();
   if (state.screen === "setup") renderSetup();
   if (state.screen === "score") renderScore();
   saveState();
+  if (screenChanged) window.scrollTo({ top: 0, behavior: "instant" });
+  renderedScreen = state.screen;
 }
 
 export function renderRecordEntry() {
@@ -393,6 +407,13 @@ export function renderScore() {
   }
   const set = currentSet();
   const profile = currentProfile();
+  const sheetView = scoreViewOverride ? scoreViewOverride === "sheet" : wideSheet.matches;
+  content.dataset.view = sheetView ? "sheet" : "buttons";
+  const viewed = state.match.sets[state.viewSetIndex] || set;
+  const lastTeam = set.rallies.at(-1)?.winner;
+  const instruction = sheetView && viewed !== set ? "正在核对历史局，选择当前局继续点表记分。" :
+    set.ended ? (state.match.endingPending ? "比分已达结束条件，请确认比赛结果。" : "本局结束，请核对局比分。") : (set.rallies.length ? set.events.at(-1)?.text : "") ||
+    (sheetView ? "裁判判分后，点得分队蓝框内的下一分。" : "裁判判分后，点得分队的加分按钮。");
   content.innerHTML = `
     <div class="match-toolbar">
       <div class="match-context">
@@ -401,14 +422,20 @@ export function renderScore() {
       </div>
       <div class="match-toolbar-actions">
         ${state.match.endingPending && !state.match.ended ? '<button class="primary-button compact" type="button" data-score-action="confirm-end">确认比赛结束</button>' : ""}
-        <button class="ghost-button compact" type="button" data-score-action="print">导出完整比赛 PDF</button>
-        <button class="ghost-button compact" type="button" data-score-action="edit-info">查看赛前信息</button>
+        <details class="match-documents" ${window.innerWidth > 600 ? "open" : ""}><summary>比赛资料</summary><div><button class="ghost-button compact" type="button" data-score-action="print">导出完整比赛 PDF</button>
+        <button class="ghost-button compact" type="button" data-score-action="edit-info">查看赛前信息</button></div></details>
       </div>
     </div>
+    <div class="desk-controls">
+      <div class="view-switch" aria-label="记分视图"><button data-score-action="sheet-view" aria-pressed="${sheetView}">点表记分</button><button data-score-action="button-view" aria-pressed="${!sheetView}">按钮记分</button></div>
+      <button class="ghost-button compact" data-score-action="undo-point" ${lastTeam == null || !canUndoTeam(lastTeam) ? "disabled" : ""}>撤销上一分</button>
+      <button class="text-button" data-score-action="guidance" aria-expanded="${!hideGuidance}">${hideGuidance ? "显示提示" : "收起提示"}</button>
+    </div>
+    ${hideGuidance ? "" : `<p class="desk-hint">${escapeHTML(instruction)}</p>`}
     <div class="match-grid">
       <div>
         ${scoreboardHTML(set)}
-        ${sheetHTML(state.match.sets[state.viewSetIndex] || set)}
+        ${sheetView ? sheetHTML(viewed) : '<button class="sheet-open ghost-button" data-score-action="sheet-view">查看本局原表 →</button>'}
       </div>
       ${operationsHTML(set)}
     </div>`;
@@ -419,7 +446,7 @@ export function scoreboardHTML(set) {
   const teamOrder = scoreTeamOrder(set, state.scoreSidesSwapped);
   const controls = (team, side) => {
     const minus = `<button class="score-button" type="button" data-score-action="minus" data-team="${team}" ${canUndoTeam(team) ? "" : "disabled"}>− 1</button>`;
-    const plus = `<button class="score-button plus" type="button" data-score-action="plus" data-team="${team}" ${set.ended || liberoBlock !== undefined ? "disabled" : ""}>+ 1</button>`;
+    const plus = `<button class="score-button plus" type="button" data-score-action="plus" data-team="${team}" ${set.ended || liberoBlock !== undefined ? "disabled" : ""} aria-label="${escapeHTML(state.teams[team].name)}加一分"><span class="score-button-name">${escapeHTML(state.teams[team].name)}</span> + 1</button>`;
     return `<div class="team-controls" data-team="${team}">${side === 0 ? minus + plus : plus + minus}</div>`;
   };
   const liberoBlock = [0, 1].find(teamIndex => liberoNeedsImmediateExit(teamIndex, set));
@@ -521,8 +548,9 @@ export function sheetHTML(set, printMode = false) {
         <div><b>性别</b>${escapeHTML(state.meta.gender || "—")}</div>
         <div><b>局时</b>${escapeHTML(set.startTime)} – ${escapeHTML(set.endTime || "进行中")}</div>
       </div>
-      ${sheetPersonnelHTML(set)}
-      <div class="set-record">${paperTeamHTML(0, set)}${paperTeamHTML(1, set)}</div>
+      ${printMode ? sheetPersonnelHTML(set) : ""}
+      <div class="set-record">${(printMode ? [0, 1] : scoreTeamOrder(set, state.scoreSidesSwapped)).map(team => paperTeamHTML(team, set, !printMode && set === currentSet())).join("")}</div>
+      ${printMode ? "" : '<details class="sheet-rosters"><summary>参赛名单与首发轮次</summary>' + sheetPersonnelHTML(set) + "</details>"}
       ${currentRule().liberoMax ? liberoControlHTML(set) : ""}
       ${sanctionControlHTML(set)}
       <div class="sheet-summary">
@@ -612,10 +640,12 @@ export function exportFullMatchPDF() {
   requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
 }
 
-export function paperTeamHTML(teamIndex, set) {
+export function paperTeamHTML(teamIndex, set, live = false) {
   const team = state.teams[teamIndex];
   const pointBase = currentRule().pointsColumns[state.selectedRule === "air" ? set.number - 1 : set.number === state.match.maxSets ? 4 : set.number - 1];
-  const pointCount = Math.max(pointBase, set.score[teamIndex]);
+  const writable = live && !set.ended && ![0, 1].some(index => liberoNeedsImmediateExit(index, set));
+  const pointCount = Math.max(pointBase, set.score[teamIndex] + Number(writable));
+  const pointRows = Math.ceil(pointCount / (pointBase === 48 ? 4 : 3));
   const sanctionPoints = new Set(set.rallies.filter(rally => rally.winner === teamIndex && rally.source === "sanction").map(rally => rally.teamPoint));
   return `<section class="paper-team">
     <div class="paper-team-head">
@@ -624,12 +654,13 @@ export function paperTeamHTML(teamIndex, set) {
       <div class="serve-receive"><i class="${set.firstServer === teamIndex ? "active" : ""}">S</i><i class="${set.firstServer !== teamIndex ? "active" : ""}">R</i></div>
     </div>
     <div class="rotation-table">
+      <div class="rotation-cell rotation-labels" aria-hidden="true"><div class="roman">位置</div><div class="starter">首发</div><div class="sub-line">换人<br>比分</div><div class="service-rounds">发球<br>轮次</div></div>
       ${rotationLabels().map((label, index) => rotationCellHTML(teamIndex, index, set)).join("")}
     </div>
     <div class="paper-lower">
       <div class="point-area">
         <div class="point-area-head"><span>POINTS · 比分</span><span>${set.score[teamIndex]}</span></div>
-        <div class="point-grid">${Array.from({ length: pointCount }, (_, index) => index + 1).map(point => `<span class="point-cell ${point <= set.score[teamIndex] ? "marked" : ""} ${set.ended && point === set.score[teamIndex] ? "last" : ""} ${sanctionPoints.has(point) ? "penalty" : ""}">${point}</span>`).join("")}</div>
+        <div class="point-grid" style="--point-rows:${pointRows}">${Array.from({ length: pointCount }, (_, index) => index + 1).map(point => pointCell(point, set.score[teamIndex], { team: teamIndex, name: team.name, writable, last: set.ended && point === set.score[teamIndex], penalty: sanctionPoints.has(point) })).join("")}</div>
       </div>
       <div class="timeout-area"><h4>暂停 T</h4>${[0,1].map(index => `<div class="timeout-slot">${escapeHTML(set.timeouts[teamIndex][index] || "— : —")}</div>`).join("")}</div>
     </div>
@@ -649,9 +680,27 @@ export function rotationCellHTML(teamIndex, positionIndex, set) {
 }
 
 export function bindScoreActions() {
+  app.querySelectorAll("[data-sheet-team]").forEach(button => button.onclick = () => {
+    const keyboard = button.matches(":focus-visible");
+    awardPoint(Number(button.dataset.sheetTeam));
+    if (keyboard && !modalRoot.firstElementChild) app.querySelector(`[data-sheet-team="${button.dataset.sheetTeam}"]`)?.focus({ preventScroll: true });
+  });
   app.querySelectorAll("[data-score-action]").forEach(button => button.addEventListener("click", () => {
     const action = button.dataset.scoreAction;
     const team = Number(button.dataset.team);
+    if (action === "sheet-view" || action === "button-view") {
+      scoreViewOverride = action === "sheet-view" ? "sheet" : "buttons";
+      renderScore();
+    }
+    if (action === "guidance") {
+      hideGuidance = !hideGuidance;
+      try { localStorage.setItem("volley-hide-score-hint", hideGuidance ? "1" : "0"); } catch {}
+      renderScore();
+    }
+    if (action === "undo-point") {
+      const latestTeam = currentSet().rallies.at(-1)?.winner;
+      if (latestTeam != null && canUndoTeam(latestTeam)) undoPoint(latestTeam);
+    }
     if (action === "plus") awardPoint(team);
     if (action === "minus") undoPoint(team);
     if (action === "swap-sides") {

@@ -25,12 +25,12 @@ for (const filename of (await readdir(resolve(projectRoot, "src"))).filter(p => 
   // 本项目模块使用相邻文件的显式 .js 路径，将其映射为 import map 的稳定名称。
   code = code.replace(/(\bfrom\s*["']|\bimport\s*\(\s*["'])(\.\/[^"']+\.js)(["'])/g, (_, prefix, path, quote) => `${prefix}volley/${path.slice(2)}${quote}`);
   // 赛事模块的程序跳转也使用单文件路由；仅修改离线副本，不改线上源文件。
-  code = code.replace(/\blocation\.href\s*=\s*([^;\r\n]+);/g, "window.__volleyOfflineNavigate($1);");
+  if (["session.js", "tournaments.js"].includes(filename)) code = code.replace(/\blocation\.href\s*=(?!=)\s*([^;\r\n]+);/g, "window.__volleyOfflineNavigate($1);");
   if (/\bfrom\s*["']\.\.?\//.test(code) || /\bimport\s*\(\s*["']\.\.?\//.test(code)) throw Error(`Unbundled import in ${filename}`);
   imports[`volley/${filename}`] = `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 }
 
-const css = (await Promise.all(["styles.css", "assets/legal.css"].map(path => readFile(resolve(projectRoot, path), "utf8")))).join("\n").replace(/<\/style/gi, "<\\/style");
+const css = (await Promise.all(["styles.css", "src/home-stage.css", "assets/workspace.css", "assets/legal.css"].map(path => readFile(resolve(projectRoot, path), "utf8")))).join("\n").replace(/<\/style/gi, "<\\/style");
 if (/url\s*\(/i.test(css)) throw Error("CSS gained external resources; inline them before making the offline release.");
 const icon = (await readFile(resolve(projectRoot, "assets/favicon.ico"))).toString("base64");
 const attribution = { statement: "源码公开，按项目许可使用", github: "https://github.com/sanmuyoulong/volleyball-record", license: "Volley Record 源码公开与使用许可 v1.0" };
@@ -96,7 +96,8 @@ const label = document.querySelector(".brand small");
 if (label) label.textContent += " · 离线版";
 try {
   await import("volley/legal-notice.js");
-  if (page === "record") await import("volley/record-entry.js");
+  if (page === "home") await import("volley/home-demo.js");
+  else if (page === "record") await import("volley/record-entry.js");
   else if (page === "tournaments") await import("volley/tournaments-redirect.js");
   else if (page === "console") await import("volley/console.js");
   else if (page === "login") await import("volley/login.js");

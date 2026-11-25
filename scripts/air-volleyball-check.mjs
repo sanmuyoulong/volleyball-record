@@ -106,6 +106,7 @@ try {
   await page.locator("#start-next-set").click();
   await points(1, 21);
   await page.locator("#next-lineup").click();
+  await page.locator("#next-left-team").selectOption("0");
   await page.locator("#start-next-set").click();
   await points(0, 7);
   assert.equal((await snapshot()).match.sets[2].courtChanged, false);
@@ -152,7 +153,7 @@ try {
     ? `${pathToFileURL(resolve("output/Volley-Record-离线版.html"))}?page=console&view=matches`
     : new URL("/console/?view=matches", url).href;
   await page.goto(consoleURL);
-  await page.locator("#enter-demo").click();
+  await page.locator("#fill-demo").click(); await page.locator("#enter-demo").click();
   await page.goto(consoleURL);
   await page.getByText("创建比赛", { exact: true }).click();
   await page.locator('#console-form [name="competition"]').fill("控制台气排球验证赛");

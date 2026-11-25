@@ -38,18 +38,18 @@ if (!ready) { /* Guard resolves before importing recording engines. */ } else if
   } catch {}
   app.innerHTML = `
     <section class="record-choice page-enter" aria-labelledby="record-choice-title">
-      <div class="record-choice-heading"><span class="eyebrow">MATCH RECORD</span><h1 id="record-choice-title">比赛记录</h1><p>选择本场比赛的记录方式，从赛前准备到场上每一个回合。</p></div>
+      <div class="record-choice-heading"><h1 id="record-choice-title">比赛记录</h1><p>选择本场要填写的记录。已有的比赛可以从上次停下的位置继续。</p></div>
       <div class="record-mode-grid">
         <a class="record-mode-card" id="choose-scoring" href="?mode=score">
           <span class="record-mode-icon" aria-hidden="true">25<span>:</span>23</span>
-          <small>MATCH SCORING</small><h2>计分</h2><p>选择比赛规则，登记名单与轮次，记录得分、暂停、换人和临场事件。</p>
+          <h2>计分</h2><p>选择比赛规则，登记名单与轮次，记录得分、暂停、换人和临场事件。</p>
           <span class="record-mode-tags"><span>规则选择</span><span>比分与轮转</span><span>比赛记录表</span></span>
           <strong>${savedScore?.screen && savedScore.screen !== "record" ? "继续计分" : "进入计分"} <span>→</span></strong>
           ${savedScore?.screen && savedScore.screen !== "record" ? `<em>已保存：${escapeHTML(savedScore.meta?.competition || "未命名比赛")}</em>` : ""}
         </a>
         <a class="record-mode-card statistics-choice" id="choose-statistics" href="?mode=statistics">
-          <span class="record-mode-icon" aria-hidden="true">▥<span>＋</span></span>
-          <small>TECHNICAL STATISTICS</small><h2>技术统计</h2><p>填写赛前信息与队员名单，按 B6 联赛技术统计表逐人记录五项技术表现。</p>
+          <span class="record-mode-icon statistics-symbol" aria-hidden="true"><i></i><i></i><i></i><span>＋</span></span>
+          <h2>技术统计</h2><p>填写赛前信息与队员名单，按 B6 联赛技术统计表逐人记录五项技术表现。</p>
           <span class="record-mode-tags"><span>原表格式</span><span>点击加减</span><span>自动汇总</span></span>
           <strong>${savedStatistics?.screen === "table" ? "继续技术统计" : "填写赛前信息"} <span>→</span></strong>
           ${savedStatistics ? `<em>已保存：${escapeHTML(savedStatistics.meta.competition || "赛前信息草稿")}${selectedTeam(savedStatistics) ? ` · ${escapeHTML(selectedTeam(savedStatistics))}` : ""}</em>` : ""}

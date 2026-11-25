@@ -36,9 +36,7 @@ try {
   await page.goto(fileURL);
   await page.waitForFunction(() => document.documentElement.dataset.offlineReady === "true");
   assert.match(await page.title(), /离线版/);
-  await page.getByRole("link", { name: "浏览平台功能" }).click();
-  assert.equal(new URL(page.url()).hash, "#modules");
-  await page.locator(".topbar-cta").click();
+  await page.locator(".launch-actions").getByRole("link", { name: /开始记录/ }).click();
   await page.locator("#choose-scoring").click();
   await page.locator("#load-demo").click();
   await page.locator(".scoreboard").waitFor();
@@ -114,8 +112,8 @@ try {
 
   await navigate("控制台");
   await page.locator("#enter-demo").waitFor();
-  await page.locator("#enter-demo").click();
-  await page.getByText("本机工作台", { exact: true }).waitFor();
+  await page.locator("#fill-demo").click(); await page.locator("#enter-demo").click();
+  await page.getByRole("heading", { name: "赛事目录" }).waitFor();
   assert.equal(new URL(page.url()).pathname, new URL(fileURL).pathname);
   await navigate("首页");
   await page.locator(".home-page").waitFor();

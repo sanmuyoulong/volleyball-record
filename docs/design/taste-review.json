@@ -1,0 +1,470 @@
+{
+  "date": "2026-11-13",
+  "status": "open",
+  "round": 3,
+  "unresolved": [
+    {
+      "check": "nav",
+      "where": "div.app-frame > header.topbar > a.brand \"VOLLEY RECORD 排球赛事工作台\"",
+      "msg": "nav link wraps to a second line",
+      "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+      "widths": [
+        1440,
+        390
+      ],
+      "from": "consistency",
+      "ids": [
+        "nav"
+      ],
+      "wheres": [
+        "div.app-frame > header.topbar > a.brand \"VOLLEY RECORD 排球赛事工作台\""
+      ]
+    },
+    {
+      "check": "no-visual",
+      "where": "main#main-content > section.home-hero \"排球赛事记录。 专注场上每一分。\"",
+      "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+      "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+      "widths": [
+        1440,
+        390
+      ],
+      "from": "consistency",
+      "ids": [
+        "no-visual"
+      ],
+      "wheres": [
+        "main#main-content > section.home-hero \"排球赛事记录。 专注场上每一分。\""
+      ]
+    },
+    {
+      "check": "no-visual",
+      "where": "section#modules \"各司其职， 配合每一场比赛。\"",
+      "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+      "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+      "widths": [
+        1440,
+        390
+      ],
+      "from": "consistency",
+      "ids": [
+        "no-visual"
+      ],
+      "wheres": [
+        "section#modules \"各司其职， 配合每一场比赛。\""
+      ]
+    },
+    {
+      "check": "no-visual",
+      "where": "main#main-content > section.home-section.home-workflow \"跟着比赛的节奏。\"",
+      "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+      "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+      "widths": [
+        1440,
+        390
+      ],
+      "from": "consistency",
+      "ids": [
+        "no-visual"
+      ],
+      "wheres": [
+        "main#main-content > section.home-section.home-workflow \"跟着比赛的节奏。\""
+      ]
+    },
+    {
+      "check": "text-only",
+      "where": "main#main-content > section.home-close \"到场。就绪。开赛。\"",
+      "msg": "the closing section is only text: no picture, icon, mock or effect in it",
+      "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+      "widths": [
+        1440,
+        390
+      ],
+      "from": "consistency",
+      "ids": [
+        "text-only"
+      ],
+      "wheres": [
+        "main#main-content > section.home-close \"到场。就绪。开赛。\""
+      ]
+    },
+    {
+      "check": "card-visual",
+      "where": "section#modules > div.tools-grid \"01 / 比赛计分 ↗ 比分在变， 记录始终跟上。 得分、暂停、换人、轮转和临场\"",
+      "msg": "3 cards hold only text: no picture, icon, UI fragment or effect in any of them",
+      "fix": "give the cards a visual: an inset panel with a UI fragment, a photograph or real icons",
+      "widths": [
+        1440,
+        390
+      ],
+      "from": "consistency",
+      "ids": [
+        "card-visual"
+      ],
+      "wheres": [
+        "section#modules > div.tools-grid \"01 / 比赛计分 ↗ 比分在变， 记录始终跟上。 得分、暂停、换人、轮转和临场\""
+      ]
+    },
+    {
+      "check": "heading-scale",
+      "where": "div.match-preview > div.demo-scoreboard > div.demo-team:nth-of-type(1) > div.demo-number \"18\"",
+      "msg": "the figure \"18\" is set at 80px, larger than the h1 (54.7px) (and 1 more like it: \"16\")",
+      "fix": "set figures below the h1: a stat reads as data, not as the headline",
+      "widths": [
+        1440,
+        390
+      ],
+      "from": "consistency",
+      "ids": [
+        "heading-scale"
+      ],
+      "wheres": [
+        "div.match-preview > div.demo-scoreboard > div.demo-team:nth-of-type(1) > div.demo-number \"18\""
+      ]
+    },
+    {
+      "check": "off-grid",
+      "where": "details#usage-copyright > summary \"使用与版权声明 复制转售、对外部署须另行授权\"",
+      "msg": "left edge at 92.5px, 12.5px off the page margin at 80px (17 elements, like span)",
+      "fix": "move it onto the page margin, or the column edge its section uses",
+      "widths": [
+        1440,
+        390
+      ],
+      "from": "consistency",
+      "ids": [
+        "off-grid"
+      ],
+      "wheres": [
+        "details#usage-copyright > summary \"使用与版权声明 复制转售、对外部署须另行授权\""
+      ]
+    },
+    {
+      "check": "section-tile",
+      "where": "section#modules \"各司其职， 配合每一场比赛。\"",
+      "msg": "the section is 1034px tall (1.15 screens at 1440x900), not one screen or two: the screen one screen on from its top (scroll 1866px) shows 134px of it and 483px of the next section, its heading \"跟着比赛的节奏。\" on screen",
+      "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "section-tile"
+      ],
+      "wheres": [
+        "section#modules \"各司其职， 配合每一场比赛。\""
+      ]
+    },
+    {
+      "check": "moment-none",
+      "where": "(the page)",
+      "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+      "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "moment-none"
+      ],
+      "wheres": [
+        "(the page)"
+      ]
+    },
+    {
+      "check": "hero-screen",
+      "where": "main#main-content > section.home-hero \"为校园与俱乐部赛事而做 排球赛事记录。专注场上每一分。 从第一声哨响，到最后一份\"",
+      "msg": "the hero ends at 870px on a 900px screen, 30px above the fold: it ends at the fold, 1px either way (SR-1)",
+      "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "hero-screen"
+      ],
+      "wheres": [
+        "main#main-content > section.home-hero \"为校园与俱乐部赛事而做 排球赛事记录。专注场上每一分。 从第一声哨响，到最后一份\""
+      ]
+    },
+    {
+      "check": "hero-screen",
+      "where": "main#main-content > div.home-fact-strip \"准备、记录、复盘一场比赛的三个环节，在同一个工作台完成。↓\"",
+      "msg": "30px of the next section shows on the first screen (from 870px on a 900px screen): nothing below the hero shows at load (SR-1)",
+      "fix": "end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "hero-screen"
+      ],
+      "wheres": [
+        "main#main-content > div.home-fact-strip \"准备、记录、复盘一场比赛的三个环节，在同一个工作台完成。↓\""
+      ]
+    },
+    {
+      "check": "section-height",
+      "where": "main#main-content > div.home-fact-strip \"准备、记录、复盘一场比赛的三个环节，在同一个工作台完成。↓\"",
+      "msg": "the section is 96px tall (0.1 screens), 804px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+      "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "section-height"
+      ],
+      "wheres": [
+        "main#main-content > div.home-fact-strip \"准备、记录、复盘一场比赛的三个环节，在同一个工作台完成。↓\"",
+        "main#main-content > footer.home-footer \"© Volley Record当前记录保存在本机，请及时导出备份。了解保存与备份\"",
+        "main#main-content > section.home-close \"下一场，从这里开始到场。就绪。开赛。开始记录 ↗VOLLEY RECORD为真实\"",
+        "main#main-content > section.home-section.home-workflow \"从赛前到赛后跟着比赛的节奏。查看完整操作指南 ↗01 赛前名单就位选择比赛规则，\""
+      ]
+    },
+    {
+      "check": "section-height",
+      "where": "footer#legal-notice \"© 2026 Volley Record · 当前版本免费用于比赛记录源码与项目\"",
+      "msg": "the section is 104px tall (0.1 screens), 796px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+      "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "section-height"
+      ],
+      "wheres": [
+        "footer#legal-notice \"© 2026 Volley Record · 当前版本免费用于比赛记录源码与项目\""
+      ]
+    },
+    {
+      "check": "section-air",
+      "where": "main#main-content > footer.home-footer \"© Volley Record当前记录保存在本机，请及时导出备份。了解保存与备份\"",
+      "msg": "the content fills 38.5% of the section's height (44 of 114px): 55% or more (40% WARN) (SR-3)",
+      "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "section-air"
+      ],
+      "wheres": [
+        "main#main-content > footer.home-footer \"© Volley Record当前记录保存在本机，请及时导出备份。了解保存与备份\""
+      ]
+    },
+    {
+      "check": "section-air",
+      "where": "main#main-content > section.home-close > div.close-line \"VOLLEY RECORD为真实的比赛，留下一份完整记录。\"",
+      "msg": "a top border across 100% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+      "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "section-air"
+      ],
+      "wheres": [
+        "main#main-content > section.home-close > div.close-line \"VOLLEY RECORD为真实的比赛，留下一份完整记录。\""
+      ]
+    },
+    {
+      "check": "one-section",
+      "where": "h2#home-close-title \"到场。就绪。开赛。\"",
+      "msg": "the screen at scroll 2000px (the top of section 4) shows 264px of section 5 and the heading of section 5 whole and the content of 3 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+      "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "one-section"
+      ],
+      "wheres": [
+        "h2#home-close-title \"到场。就绪。开赛。\""
+      ]
+    },
+    {
+      "check": "one-section",
+      "where": "main#main-content > div.home-fact-strip \"准备、记录、复盘一场比赛的三个环节，在同一个工作台完成。↓\"",
+      "msg": "the screen at scroll 80px (the top of section 1) shows 96px of section 2 and the content of 2 sections, over 24px each beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (and 2 more like it: scroll 0px, scroll 870px) (SR-4)",
+      "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "one-section"
+      ],
+      "wheres": [
+        "main#main-content > div.home-fact-strip \"准备、记录、复盘一场比赛的三个环节，在同一个工作台完成。↓\"",
+        "main#main-content > footer.home-footer \"© Volley Record当前记录保存在本机，请及时导出备份。了解保存与备份\""
+      ]
+    },
+    {
+      "check": "one-heading",
+      "where": "h2#home-close-title \"到场。就绪。开赛。\"",
+      "msg": "headings of two sections show whole on one screen at 6 of 42 scroll positions (14.3%; at scroll 1750, 1800, 1850, 1900px), here with \"跟着比赛的节奏。\": at most 3% on a desktop (SR-5)",
+      "fix": "make the sections one screen tall so their headings sit a screen apart and two never share one",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "one-heading"
+      ],
+      "wheres": [
+        "h2#home-close-title \"到场。就绪。开赛。\""
+      ]
+    },
+    {
+      "check": "container-edges",
+      "where": "main#main-content > section.home-close \"下一场，从这里开始到场。就绪。开赛。开始记录 ↗VOLLEY RECORD为真实\"",
+      "msg": "the content of section 5 runs 125px from the left and 125px from the right (read from its outermost blocks: no .wrap): the page's container starts at 80px; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+      "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "container-edges"
+      ],
+      "wheres": [
+        "main#main-content > section.home-close \"下一场，从这里开始到场。就绪。开赛。开始记录 ↗VOLLEY RECORD为真实\""
+      ]
+    },
+    {
+      "check": "container-edges",
+      "where": "a.skip-link \"跳至主要内容\"",
+      "msg": "a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+      "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "container-edges"
+      ],
+      "wheres": [
+        "a.skip-link \"跳至主要内容\""
+      ]
+    },
+    {
+      "check": "container-edges",
+      "where": "div.app-frame \"VOLLEY RECORD排球赛事工作台 首页比赛记录控制台帮助中心 开始记录 \"",
+      "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+      "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "container-edges"
+      ],
+      "wheres": [
+        "div.app-frame \"VOLLEY RECORD排球赛事工作台 首页比赛记录控制台帮助中心 开始记录 \""
+      ]
+    },
+    {
+      "check": "container-edges",
+      "where": "footer#legal-notice \"© 2026 Volley Record · 当前版本免费用于比赛记录源码与项目\"",
+      "msg": "a <footer> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (and 7 more like it: \"为校园与俱乐部赛事而做 排球赛事记录。专注场上每\", \"准备、记录、复盘一场比赛的三个环节，在同一个工作\", \"你的场边工具各司其职，配合每一场比赛。记录一场友\") (SR-6)",
+      "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "container-edges"
+      ],
+      "wheres": [
+        "footer#legal-notice \"© 2026 Volley Record · 当前版本免费用于比赛记录源码与项目\""
+      ]
+    },
+    {
+      "check": "container-edges",
+      "where": "section.home-hero > div.match-stage > div.stage-caption > span:nth-of-type(1) \"场边工作台 / 交互预览\"",
+      "msg": "2 text blocks start on a left line at x 759, 679px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (also \"预览与正式比赛相互独立\") (SR-6)",
+      "fix": "start the text on the container's left, or on the one split line every split shares",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "container-edges"
+      ],
+      "wheres": [
+        "section.home-hero > div.match-stage > div.stage-caption > span:nth-of-type(1) \"场边工作台 / 交互预览\""
+      ]
+    },
+    {
+      "check": "row-lines",
+      "where": "section#modules > div.tools-grid \"01 / 比赛计分↗比分在变，记录始终跟上。得分、暂停、换人、轮转和临场事件。支\"",
+      "msg": "a row of 2 items: its items are 630/348px tall, not one height (2px either way) (SR-7)",
+      "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+      "widths": [
+        1440
+      ],
+      "from": "consistency",
+      "ids": [
+        "row-lines"
+      ],
+      "wheres": [
+        "section#modules > div.tools-grid \"01 / 比赛计分↗比分在变，记录始终跟上。得分、暂停、换人、轮转和临场事件。支\""
+      ]
+    },
+    {
+      "check": "heading-scale",
+      "where": "section#modules > div.tools-grid > a.tool-card.tool-scoring > h3 \"比分在变， 记录始终跟上。\"",
+      "msg": "h3 headings in 3 sizes, 21px (\"看见比分之外的表现。\") to 28px (x1.33)",
+      "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+      "widths": [
+        390
+      ],
+      "from": "consistency",
+      "ids": [
+        "heading-scale"
+      ],
+      "wheres": [
+        "section#modules > div.tools-grid > a.tool-card.tool-scoring > h3 \"比分在变， 记录始终跟上。\""
+      ]
+    },
+    {
+      "check": "hero-fill",
+      "where": "main#main-content > div.home-fact-strip \"准备、记录、复盘 一场比赛的三个环节，在同一个工作台完成。 ↓\"",
+      "msg": "the next section shows on the first screen: it starts at 856px on a 864px screen (the hero ends at 821px)",
+      "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
+      "widths": [
+        1152
+      ],
+      "from": "consistency",
+      "ids": [
+        "hero-fill"
+      ],
+      "wheres": [
+        "main#main-content > div.home-fact-strip \"准备、记录、复盘 一场比赛的三个环节，在同一个工作台完成。 ↓\""
+      ]
+    },
+    {
+      "check": "container",
+      "where": "page",
+      "msg": "no .wrap",
+      "fix": "put the content in one .wrap",
+      "widths": [
+        1440,
+        390
+      ],
+      "from": "layout",
+      "ids": [
+        "container"
+      ],
+      "wheres": [
+        "page"
+      ]
+    }
+  ],
+  "warnings": 21,
+  "waivers": []
+}

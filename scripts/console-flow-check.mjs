@@ -15,8 +15,12 @@ const ready = async (text) => { await page.getByText(text, { exact: true }).firs
 const settle = async p => p.evaluate(async () => { await window.__managedRecord?.flush(); });
 const modalSubmit = async () => { await page.locator("#console-submit").click(); await page.locator("#console-form").waitFor({ state: "detached" }); };
 try {
-  await page.goto(url("console")); await ready("进入本机控制台");
-  await page.locator("#enter-demo").click(); await ready("本机工作台");
+  await page.goto(url("console")); await ready("登录赛事控制台");
+  await page.locator("[name=username]").fill("invalid");
+  await page.locator("[name=password]").fill("invalid");
+  await page.locator("#enter-demo").click(); await page.locator("#login-error").waitFor();
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("volley-console-demo-session-v1")), null);
+  await page.locator("#fill-demo").click(); await page.locator("#enter-demo").click(); await page.getByRole("heading", { name: "赛事目录" }).waitFor();
   await page.goto(url("record", "mode=statistics"));
   await page.locator("#load-statistics-demo").click();
   await page.locator(".statistics-table").waitFor();
@@ -59,7 +63,7 @@ try {
   await page.getByText("主队技术统计", { exact: true }).click(); await page.locator("#statistics-form").waitFor(); await settle(page);
   assert.equal(await page.evaluate(() => window.__managedRecord.statistics.setScores[0][0]), "25");
   // Stale editor and failed storage must not overwrite another page's changes.
-  const other = await context.newPage(); await other.goto(url("login")); await other.locator("#enter-demo").click(); await other.goto(url("record", `mode=statistics&match=${matchId}&side=away`)); await other.locator("#statistics-form").waitFor(); await settle(other);
+  const other = await context.newPage(); await other.goto(url("login")); await other.locator("#fill-demo").click(); await other.locator("#enter-demo").click(); await other.goto(url("record", `mode=statistics&match=${matchId}&side=away`)); await other.locator("#statistics-form").waitFor(); await settle(other);
   await page.locator('[name="name-0"]').fill("本页未保存的修改"); await settle(page).catch(() => {});
   assert.match(await page.locator("#save-label").textContent(), /未保存/);
   await other.close();
@@ -81,12 +85,23 @@ try {
   const downloadPromise = page.waitForEvent("download"); await page.getByText("导出完整备份", { exact: true }).click(); const download = await downloadPromise;
   const backupPath = await download.path();
   await page.getByText("导入备份 / 单场记录", { exact: true }).click(); await page.locator("#console-import-file").setInputFiles(backupPath); await page.getByText(/确认后全部作为新增数据导入/).waitFor(); await modalSubmit();
+  await page.goto(url("console"));
+  await page.locator("#event-filter [name=q]").fill("不存在的测试赛事");
+  await page.locator("#event-filter button").click(); await ready("没有匹配的赛事");
+  await page.locator("#event-filter [name=q]").fill("验证联赛");
+  await page.locator("#event-filter button").click();
+  await page.locator(".event-name").first().waitFor();
+  assert.equal(await page.locator(".event-name").count(), 2);
+  await mkdir("tmp/console-check", { recursive: true });
+  await page.screenshot({ path: `tmp/console-check/${offline ? "offline" : "web"}-directory.png`, animations: "disabled" });
   await page.goto(url("console", "view=matches")); await ready("创建比赛"); assert.equal(await page.locator(".console-card").count(), 4);
   await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
   await mkdir("tmp/console-check", { recursive: true }); await page.screenshot({ path: `tmp/console-check/${offline ? "offline" : "web"}-desktop.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 }); await page.screenshot({ path: `tmp/console-check/${offline ? "offline" : "web"}-mobile.png`, fullPage: true });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  await page.getByText("退出控制台", { exact: true }).click(); await ready("进入本机控制台"); await page.goto(url("record", `mode=score&match=${matchId}`)); await ready("进入本机控制台");
+  await page.getByText("退出控制台", { exact: true }).click(); await ready("登录赛事控制台"); await page.goto(url("record", `mode=score&match=${matchId}`)); await ready("登录赛事控制台");
+  await page.locator("#fill-demo").click(); await page.locator("#enter-demo").click(); await page.locator(".scoreboard").waitFor();
+  assert.equal(await page.evaluate(() => window.__managedRecord.record.id), matchId);
   await page.goto(url("record", "mode=statistics")); await page.locator(".statistics-table").waitFor(); assert.equal(await page.evaluate(() => localStorage.getItem("volley-record-statistics-v1")), guest);
   assert.deepEqual(errors, []);
   console.log(`${offline ? "Offline" : "Web"} console flow passed: guard, guest copy, home/away isolation, team imports, events, shared score, conflict, backup roundtrip, mobile, logout.`);

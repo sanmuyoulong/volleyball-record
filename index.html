@@ -1,125 +1,48 @@
 <!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="面向校园、俱乐部与业余赛事的一站式排球赛事记录与管理平台" />
-    <title>Volley Record · 排球赛事记录与管理平台</title>
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="icon" href="assets/favicon.ico" />
-  </head>
-  <body>
-    <div class="app-frame">
-      <header class="topbar">
-        <a class="brand" href="./" aria-label="Volley Record 首页">
-          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span><strong>VOLLEY RECORD</strong><small>排球赛事工作台</small></span>
-        </a>
-        <nav class="product-nav" aria-label="产品功能">
-          <a class="active" href="./">首页</a>
-          <a href="record/">比赛记录</a>
-          <a href="console/">控制台</a>
-          <a href="help/">帮助中心</a>
-        </nav>
-        <a class="primary-button compact topbar-cta" href="record/">开始记录 <span>→</span></a>
-      </header>
-
-      <main class="home-page page-enter">
-        <section class="home-hero" aria-labelledby="home-title">
-          <div class="home-hero-copy">
-            <div class="availability-line"><span></span>比赛记录模块现已可用</div>
-            <h1 id="home-title">为每一场比赛，<br />建立一份<em>可信记录。</em></h1>
-            <p>Volley Record 正在成为面向校园、俱乐部和业余赛事的一站式排球赛事平台。从专业计分与技术统计开始，逐步连接赛事、球队与协作成员。</p>
-            <div class="home-hero-actions">
-              <a class="primary-button blue home-primary" href="record/">进入比赛记录 <span>→</span></a>
-              <a class="ghost-button home-secondary" href="#modules">浏览平台功能</a>
-            </div>
-            <div class="home-proof" aria-label="当前能力">
-              <span><b>01</b> 遵循 FIVB 记录流程</span>
-              <span><b>02</b> 本机自动保存</span>
-              <span><b>03</b> 支持 PDF / JSON 导出</span>
-            </div>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="为校园与俱乐部赛事设计的排球记录工具。比赛计分、技术统计、本机赛事管理，支持 PDF 与 JSON 导出，无需登录即可开始记录。" />
+  <meta name="page-type" content="software" /><meta name="site-kind" content="software" /><meta name="theme-color" content="#f5f7fb" />
+  <title>Volley Record · 排球赛事记录与管理平台</title><link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="src/home-stage.css" />
+    <link rel="stylesheet" href="assets/workspace.css" /><link rel="icon" href="assets/favicon.ico" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要内容</a>
+  <div class="app-frame">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Volley Record 首页"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><strong>VOLLEY RECORD</strong><small>排球赛事工作台</small></span></a>
+      <nav class="product-nav" aria-label="产品功能"><a class="active" aria-current="page" href="./">首页</a><a href="record/">比赛记录</a><a href="console/">控制台</a><a href="help/">帮助中心</a></nav>
+      <a class="ghost-button compact topbar-cta" href="login/">体验登录 ↗</a>
+    </header>
+    <main class="home-page launch" id="main-content">
+      <section class="launch-hero" aria-labelledby="home-title" data-enter>
+        <div class="launch-copy">
+          <span class="sheet-label">VOLLEY RECORD <i></i> 排球电子记录表</span>
+          <h1 id="home-title">场边记分，<br>落在原表上。</h1>
+          <p>点一下得分格，比分、发球权与轮次同步更新。<br>从赛前首发到最后一球，留下完整的比赛记录。</p>
+          <div class="launch-actions"><a class="primary-button blue" href="record/">开始记录 <span>→</span></a><a class="ghost-button" href="console/">赛事控制台</a></div>
+          <small>免登录记录 <i>·</i> 本机自动保存 <i>·</i> 支持离线</small>
+        </div>
+        <section class="sheet-demo" data-demo-stage aria-label="互动记分演示">
+          <header><span><i class="live-indicator"></i> 临场记录</span><small>互动演示</small></header>
+          <div class="demo-desk"><div class="demo-fixture"><strong>城市排球邀请赛</strong><span>第二局 · 六人制</span></div>
+            <div class="demo-tally"><div><small>队伍 A</small><b>海风队</b></div><strong data-demo-score>18</strong><i>:</i><strong data-away-score>17</strong><div><small>队伍 B</small><b>山城队</b></div></div>
+            <div class="demo-paper"><div class="demo-paper-title"><b>局内得分记录</b><small>POINTS</small></div><div data-demo-lines></div></div>
+            <p class="demo-feedback" data-demo-event role="status">点蓝框，记录这一球。</p>
           </div>
+          <footer><button class="demo-point" data-demo-point type="button">海风队 +1</button><button class="demo-point" data-away-point type="button">山城队 +1</button><button class="demo-replay" type="button" data-demo-reset>↻ 重播</button></footer>
 
-          <div class="product-preview" aria-label="比赛记录功能预览">
-            <div class="preview-head">
-              <div><small>LIVE MATCH DESK</small><strong>城市排球邀请赛</strong></div>
-              <span class="live-chip"><i></i> 记录中</span>
-            </div>
-            <div class="preview-score">
-              <article><span>A</span><h2>海风队</h2><strong>18</strong></article>
-              <div><small>SET 2</small><b>1 : 0</b><span>发球轮次自动跟踪</span></div>
-              <article class="team-b"><span>B</span><h2>山城队</h2><strong>16</strong></article>
-            </div>
-            <div class="preview-controls">
-              <span>暂停 <b>1 / 2</b></span><span>换人 <b>3 / 6</b></span><span>当前发球 <b>07 号</b></span>
-            </div>
-            <div class="preview-log"><span>18:32</span><p>海风队得分，发球权保持，比赛记录已自动保存。</p></div>
-          </div>
         </section>
-
-        <section class="home-section" id="modules" aria-labelledby="modules-title">
-          <div class="home-section-heading">
-            <div><span class="eyebrow">PRODUCT MODULES</span><h2 id="modules-title">一个入口，连接不同赛事工作</h2></div>
-            <p>从单场记录到本机赛事管理，按需选择工具。初次使用时，可以先到帮助中心了解操作流程。</p>
-          </div>
-          <div class="module-grid">
-            <a class="module-card module-ready" href="record/">
-              <div class="module-card-top"><span>01</span><i>已开放</i></div>
-              <div><small>MATCH RECORD</small><h3>比赛记录</h3><p>选择计分或技术统计，完成赛前设置，记录比分与队员表现，并自动汇总。</p></div>
-              <strong>进入功能 →</strong>
-            </a>
-            <a class="module-card module-ready" href="console/">
-              <div class="module-card-top"><span>02</span><i>本机演示</i></div>
-              <div><small>CONSOLE</small><h3>控制台</h3><p>进入本机演示控制台，创建比赛和赛事、管理队伍名单与确认赛果。</p></div>
-              <strong>进入控制台 →</strong>
-            </a>
-            <a class="module-card module-ready module-help" href="help/">
-              <div class="module-card-top"><span>03</span><i>使用指南</i></div>
-              <div><small>HELP CENTER</small><h3>帮助中心</h3><p>了解计分、技术统计、键盘快捷操作、分局分析、报告导出与赛事管理。</p></div>
-              <strong>查看使用指南 →</strong>
-            </a>
-            <article class="module-card module-muted">
-              <div class="module-card-top"><span>04</span><i>未来模块</i></div>
-              <div><small>TEAM HUB</small><h3>球队与成员</h3><p>沉淀球队名单、角色权限和历史参赛信息，减少重复录入。</p></div>
-              <strong>后续开放</strong>
-            </article>
-            <article class="module-card module-muted">
-              <div class="module-card-top"><span>05</span><i>未来模块</i></div>
-              <div><small>COLLABORATION</small><h3>多人协作</h3><p>让组织者、记录员和裁判在不同设备上共同查看与管理赛事。</p></div>
-              <strong>后续开放</strong>
-            </article>
-          </div>
-        </section>
-
-        <section class="home-section audience-section" id="audiences" aria-labelledby="audiences-title">
-          <div class="audience-copy">
-            <span class="eyebrow">BUILT FOR THE COURT</span>
-            <h2 id="audiences-title">为真正组织和记录比赛的人设计</h2>
-            <p>不要求专业运维团队，也不把复杂系统强加给一场普通比赛。打开对应功能页，就能按清晰流程开始工作。</p>
-            <a class="text-link-button" href="record/">从第一场比赛开始 <span>↗</span></a>
-          </div>
-          <div class="audience-list">
-            <article><span>01</span><div><h3>高校与校园赛事</h3><p>院系杯、校赛、社团联赛及学生裁判实践。</p></div></article>
-            <article><span>02</span><div><h3>业余俱乐部与球队</h3><p>训练赛、友谊赛和地区交流赛的规范记录。</p></div></article>
-            <article><span>03</span><div><h3>记录员与裁判团队</h3><p>减少纸笔重复填写，统一操作顺序和赛后材料。</p></div></article>
-            <article><span>04</span><div><h3>中小型赛事组织者</h3><p>从单场记分起步，未来衔接赛程、成员与公开赛事页。</p></div></article>
-          </div>
-        </section>
-
-        <section class="roadmap-band" aria-label="产品发展方向">
-          <div><span class="eyebrow">ONE SITE · MULTIPLE TOOLS</span><h2>不是把所有功能挤在一页，而是让每项工作拥有自己的空间。</h2></div>
-          <div class="roadmap-items">
-            <span><i>现在</i>独立比赛记录页</span><span><i>现在</i>本机控制台与赛事管理</span><span><i>未来</i>账号、权限与多设备协作</span>
-          </div>
-        </section>
-
-        <footer class="home-footer">
-          <span>© Volley Record</span><p>先服务好每一场真实比赛，再连接完整赛事。</p><a href="record/">进入比赛记录 →</a>
-        </footer>
-      </main>
-    </div>
-    <link rel="stylesheet" href="assets/legal.css" />
-    <script type="module" src="src/legal-notice.js"></script>
-  </body>
+      </section>
+      <section class="launch-tools" aria-label="记录工具"><h2>比赛工作区</h2><div class="launch-links">
+        <a href="record/?mode=score"><span class="module-icon" aria-hidden="true">＋</span><div><h3>比赛计分</h3><p>六人制与五人制 · 逐局记录</p></div><b>↗</b></a>
+        <a href="record/?mode=statistics"><span class="module-icon" aria-hidden="true">▥</span><div><h3>技术统计</h3><p>B6 原表 · 逐人记录与分析</p></div><b>↗</b></a>
+        <a href="help/"><span class="module-icon" aria-hidden="true">≡</span><div><h3>记录员指南</h3><p>赛前准备、临场操作与导出</p></div><b>↗</b></a>
+      </div></section>
+    </main>
+  </div>
+  <link rel="stylesheet" href="assets/legal.css" /><script type="module" src="src/legal-notice.js"></script><script type="module" src="src/home-demo.js"></script>
+</body>
 </html>

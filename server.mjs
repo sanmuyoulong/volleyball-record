@@ -4,8 +4,9 @@ import { createReadStream } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL(".", import.meta.url));
+const root = fileURLToPath(new URL(process.env.VOLLEY_PREVIEW_BUILD === "1" ? "./dist/client/" : ".", import.meta.url));
 const port = Number(process.env.PORT || 4173);
+const previewHost = process.env.VOLLEY_HOST || "127.0.0.1";
 const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -60,6 +61,6 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`Volley Record is running at http://127.0.0.1:${port}`);
+server.listen(port, previewHost, () => {
+  console.log(`Volley Record is running at http://${previewHost}:${port}`);
 });

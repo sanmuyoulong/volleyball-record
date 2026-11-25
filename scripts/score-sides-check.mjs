@@ -25,17 +25,17 @@ try {
     const swap = () => page.locator('[data-score-action="swap-sides"]').click();
     const before = await snapshot();
     assert.deepEqual(await order(), [0, 1]);
-    const sheet = await page.locator(".sheet-shell").innerHTML();
+    const sheetTeams = () => page.locator(".sheet-shell .paper-team-name strong").allTextContents();
     await swap();
     assert.deepEqual(await order(), [1, 0]);
     const swapped = await snapshot();
     assert.deepEqual(swapped.match, before.match, "Swapping must not alter rallies, rotation, service or audit history");
     assert.deepEqual(swapped.teams, before.teams);
-    assert.equal(await page.locator(".sheet-shell").innerHTML(), sheet, "Formal record keeps A/B order");
+    assert.deepEqual(await sheetTeams(), [...before.teams].reverse().map(team => team.name), "Live sheet follows court sides");
     for (const action of ["timeout", "substitution", ...(profile === "air2026" ? [] : ["libero"])]) {
       assert.deepEqual(await page.locator(`[data-score-action="${action}"]`).evaluateAll(els => els.map(el => Number(el.dataset.team))), [1, 0]);
     }
-    const leftPlus = page.locator('.team-controls').first().locator('[data-score-action="plus"]');
+    const leftPlus = page.locator('.sheet-shell [data-sheet-team]').first();
     await leftPlus.click();
     assert.deepEqual((await snapshot()).match.sets[0].score, [8, 7], "Left button now scores for the away team");
     await swap();

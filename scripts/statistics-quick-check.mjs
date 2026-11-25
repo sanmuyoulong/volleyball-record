@@ -77,7 +77,7 @@ try {
   await page.locator(".quick-recorder").screenshot({ path: `tmp/quick-check/${prefix}-mobile.png`, animations: "disabled" });
   // Copying into the console keeps the recording mode and correction history, without touching the guest draft.
   const guest = await snapshot();
-  await page.getByText("另存到控制台", { exact: true }).click(); await page.locator("#enter-demo").click();
+  await page.getByText("另存到控制台", { exact: true }).click(); await page.locator("#fill-demo").click(); await page.locator("#enter-demo").click();
   await page.getByText("确认另存为独立比赛", { exact: true }).click(); await page.getByText("主队技术统计", { exact: true }).click();
   await page.locator(".quick-recorder").waitFor();
   assert.equal(await snapshot(), guest);
