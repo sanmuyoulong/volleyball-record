@@ -537,7 +537,7 @@ export function sheetHTML(set, printMode = false) {
   return `
     <section class="sheet-shell ${state.selectedRule === "air" ? "air-sheet" : ""}">
       <div class="sheet-head">
-        <div class="sheet-title"><span>VR</span><div><h3>${state.selectedRule === "air" ? "气排球比赛记录表（五人制）" : "国际排球电子记录表"}</h3><small>${state.selectedRule === "air" ? "AIR VOLLEYBALL · 2026–2029 · 21 / 21 / 15" : "BASED ON FIVB SCOREKEEPING WORKFLOW"}</small></div></div>
+        <div class="sheet-title"><img class="brand-mark" src="../assets/volley-record.svg" alt="" /><div><h3>${state.selectedRule === "air" ? "气排球比赛记录表（五人制）" : "国际排球电子记录表"}</h3><small>${state.selectedRule === "air" ? "AIR VOLLEYBALL · 2026–2029 · 21 / 21 / 15" : "BASED ON FIVB SCOREKEEPING WORKFLOW"}</small></div></div>
         ${printMode ? `<div class="print-set-label">第 ${set.number} 局 · ${set.ended ? `${set.score[0]} : ${set.score[1]}` : "进行中"}</div>` : `<div class="set-tabs">${state.match.sets.map((item, index) => `<button class="set-tab ${state.viewSetIndex === index ? "active" : ""} ${item.ended ? `won-${item.winner === 0 ? "a" : "b"}` : ""}" type="button" data-score-action="view-set" data-index="${index}">第${index + 1}局</button>`).join("")}</div>`}
       </div>
       <div class="paper-meta">
@@ -603,7 +603,7 @@ export function printOverviewHTML() {
   const winner = state.match.ended ? (state.match.setsWon[0] > state.match.setsWon[1] ? 0 : 1) : null;
   const resultRows = state.match.sets.map(set => `<tr><td>第 ${set.number} 局</td><td>${escapeHTML(set.startTime)}${set.endTime ? ` - ${escapeHTML(set.endTime)}` : " - 进行中"}</td><td>${set.score[0]}</td><td>${set.score[1]}</td></tr>`).join("");
   return `<section class="print-match-overview">
-    <div class="print-cover-brand"><span>VR</span><div><h1>${state.selectedRule === "air" ? "气排球比赛完整记录" : "排球比赛完整记录"}</h1><p>${state.selectedRule === "air" ? "AIR VOLLEYBALL MATCH RECORD" : "VOLLEYBALL MATCH RECORD"}</p></div></div>
+    <div class="print-cover-brand"><img class="brand-mark" src="../assets/volley-record.svg" alt="" /><div><h1>${state.selectedRule === "air" ? "气排球比赛完整记录" : "排球比赛完整记录"}</h1><p>${state.selectedRule === "air" ? "AIR VOLLEYBALL MATCH RECORD" : "VOLLEYBALL MATCH RECORD"}</p></div></div>
     <div class="print-cover-title"><small>${escapeHTML(state.meta.competition)}</small><h2>${escapeHTML(state.teams[0].name)} <i>VS</i> ${escapeHTML(state.teams[1].name)}</h2><p>${matchFormatLabel()} · ${escapeHTML(currentProfile().label)}</p></div>
     <div class="print-overview-grid">
       <div><b>日期与时间</b><span>${escapeHTML(state.meta.date)} ${escapeHTML(state.meta.scheduledTime)}</span></div>

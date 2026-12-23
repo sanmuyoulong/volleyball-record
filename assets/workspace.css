@@ -8,7 +8,6 @@
   }
   body {background:var(--canvas);color:var(--ink)}
   .app-frame .topbar {padding:9px max(22px,calc((100vw - 1280px)/2));min-height:62px;gap:10px 24px;background:white}
-  .brand-mark {border-radius:7px;background:var(--blue)}
   .product-nav a.active,.console-sidebar nav a.active {background:var(--blue-soft);color:var(--blue-strong)}
   .topbar-cta,.launch-actions a {text-decoration:none}
   .primary-button,.primary-button.blue {background:var(--blue);color:white}
@@ -53,10 +52,10 @@
   .launch-links {display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);background:white;border-radius:9px;overflow:hidden}
   .launch-links a {display:flex;align-items:center;gap:16px;padding:22px 18px;text-decoration:none;color:var(--ink);border-right:1px solid var(--line)}
   .launch-links a:last-child {border:0}.launch-links a:hover {background:#f3f7fe}.launch-links a>b {margin-left:auto;color:#496483}
-  .module-icon,.login-mark {display:grid;place-items:center;color:var(--blue);background:var(--blue-soft);border-radius:8px;width:40px;height:40px;font-size:23px}
+  .module-icon {display:grid;place-items:center;color:var(--blue);background:var(--blue-soft);border-radius:8px;width:40px;height:40px;font-size:23px}
   .launch-links h3 {font-size:16px;margin:0 0 3px}.launch-links p {font-size:12px;margin:0;color:var(--muted)}
   .workspace-login {width:min(410px,calc(100% - 32px));margin:clamp(32px,8vh,80px) auto;padding:28px;border:1px solid var(--line);border-radius:12px;background:white;box-shadow:0 8px 28px #2038520a}
-  .login-mark {font:bold 17px monospace;color:white;background:var(--blue)}
+  .workspace-login .brand-mark {width:40px;height:40px}
   .workspace-login h1 {font-size:28px;margin:20px 0 8px}.workspace-login p {color:var(--muted);font-size:14px;line-height:1.65}
   .workspace-login form {display:grid;gap:14px;margin:24px 0 16px}.workspace-login #login-error {color:#a52b20;margin:0}
   .workspace-login>a {display:block;text-align:center}.workspace-login .field {width:100%}

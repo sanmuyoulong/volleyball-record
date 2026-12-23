@@ -7,9 +7,12 @@ import { fileURLToPath } from "node:url";
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const outputPath = resolve(projectRoot, process.argv[2] || "output/Volley-Record-离线版.html");
 const json = value => JSON.stringify(value).replaceAll("<", "\\u003c").replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029");
+const logo = (await readFile(resolve(projectRoot, "assets/volley-record.svg"))).toString("base64");
+// 页头来自 HTML，登录及打印模板来自 JS，两者都需要内嵌同一个标志。
+const inlineLogo = source => source.replace(/src="(?:\.\.\/)?assets\/volley-record\.svg"/g, `src="data:image/svg+xml;base64,${logo}"`);
 const pages = {};
 for (const [key, path] of [["home", "index.html"], ["record", "record/index.html"], ["tournaments", "tournaments/index.html"], ["console", "console/index.html"], ["login", "login/index.html"], ["help", "help/index.html"]]) {
-  const html = await readFile(resolve(projectRoot, path), "utf8");
+  const html = inlineLogo(await readFile(resolve(projectRoot, path), "utf8"));
   const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1];
   const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1];
   if (!body || !title) throw Error(`Missing HTML page: ${path}`);
@@ -21,7 +24,7 @@ for (const [key, path] of [["home", "index.html"], ["record", "record/index.html
 
 const imports = {};
 for (const filename of (await readdir(resolve(projectRoot, "src"))).filter(p => p.endsWith(".js")).sort()) {
-  let code = await readFile(resolve(projectRoot, "src", filename), "utf8");
+  let code = inlineLogo(await readFile(resolve(projectRoot, "src", filename), "utf8"));
   // 本项目模块使用相邻文件的显式 .js 路径，将其映射为 import map 的稳定名称。
   code = code.replace(/(\bfrom\s*["']|\bimport\s*\(\s*["'])(\.\/[^"']+\.js)(["'])/g, (_, prefix, path, quote) => `${prefix}volley/${path.slice(2)}${quote}`);
   // 赛事模块的程序跳转也使用单文件路由；仅修改离线副本，不改线上源文件。

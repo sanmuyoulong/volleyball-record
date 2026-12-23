@@ -7,7 +7,7 @@ const destination = `..${safe}`;
 const demoName = "scorer";
 const demoPassword = "volley-demo";
 app.innerHTML = `<section class="workspace-login page-enter">
-  <div class="login-mark" aria-hidden="true">VR</div><h1>登录赛事控制台</h1>
+  <img class="brand-mark" src="../assets/volley-record.svg" alt="" /><h1>登录赛事控制台</h1>
   <p>使用公开体验账号管理赛事。数据保存在当前浏览器。</p>
   <form id="login-form">
     <label class="field">体验账号<input name="username" autocomplete="off" required placeholder="scorer" autocapitalize="none"></label>
