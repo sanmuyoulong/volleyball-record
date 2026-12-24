@@ -27,8 +27,8 @@ for (const filename of (await readdir(resolve(projectRoot, "src"))).filter(p => 
   let code = inlineLogo(await readFile(resolve(projectRoot, "src", filename), "utf8"));
   // 本项目模块使用相邻文件的显式 .js 路径，将其映射为 import map 的稳定名称。
   code = code.replace(/(\bfrom\s*["']|\bimport\s*\(\s*["'])(\.\/[^"']+\.js)(["'])/g, (_, prefix, path, quote) => `${prefix}volley/${path.slice(2)}${quote}`);
-  // 赛事模块的程序跳转也使用单文件路由；仅修改离线副本，不改线上源文件。
-  if (["session.js", "tournaments.js"].includes(filename)) code = code.replace(/\blocation\.href\s*=(?!=)\s*([^;\r\n]+);/g, "window.__volleyOfflineNavigate($1);");
+  // 控制台和旧赛事链接共用 session.js 的导航函数，离线副本只在当前文件内跳转。
+  if (filename === "session.js") code = code.replace(/\blocation\.href\s*=(?!=)\s*([^;\r\n]+);/g, "window.__volleyOfflineNavigate($1);");
   if (/\bfrom\s*["']\.\.?\//.test(code) || /\bimport\s*\(\s*["']\.\.?\//.test(code)) throw Error(`Unbundled import in ${filename}`);
   imports[`volley/${filename}`] = `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 }

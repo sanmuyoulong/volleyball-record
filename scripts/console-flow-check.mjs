@@ -48,8 +48,16 @@ try {
     await page.locator('#console-roster-file').setInputFiles({ name: "名单.csv", mimeType: "text/csv", buffer: Buffer.from("号码,姓名,性别,队长\n1,队员一,男,是\n2,队员二,女,\n3,队员三,男,\n4,队员四,女,\n5,队员五,男,\n6,队员六,女,") });
     await page.getByText("将预览名单带入表单", { exact: true }).click(); await modalSubmit();
   }
-  await page.goto(url("console", "view=events")); await page.getByText("创建赛事", { exact: true }).click();
+  // 旧赛事书签仍应打开控制台目录，带 id 时应定位到原赛事。
+  await page.goto(url("tournaments"));
+  await page.waitForURL(u => u.searchParams.get("view") === "events");
+  await ready("赛事目录");
+  await page.getByText("创建赛事", { exact: true }).click();
   await page.locator('#console-form [name="name"]').fill("验证联赛"); await page.locator('#console-form [name="startDate"]').fill("2026-10-14"); await page.locator('#console-form [name="venue"]').fill("体育馆"); await modalSubmit(); await ready("添加参赛队伍");
+  const eventId = new URL(page.url()).searchParams.get("id");
+  assert.ok(eventId);
+  await page.goto(url("tournaments", `id=${encodeURIComponent(eventId)}`));
+  await page.waitForURL(u => u.searchParams.get("view") === "event" && u.searchParams.get("id") === eventId);
   for (const name of ["测试主队", "测试客队"]) {
     await page.getByText("添加参赛队伍", { exact: true }).click(); await page.locator('#console-form [name="team"]').selectOption({ label: name }); await modalSubmit();
   }

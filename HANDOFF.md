@@ -1,7 +1,6 @@
 # Volley Record 项目交接文档
 
-> 文档日期：2026-08-29  
-> 当前基线：本次 GitHub 推送后的 `main`
+> 更新于 2026-12-24，适用于 GitHub `main` 的本机控制台版本。
 > 项目状态：可公开访问的前端原型，适合小规模试用，尚未按正式赛事生产系统标准验收
 
 ## 1. 项目概览
@@ -9,11 +8,10 @@
 Volley Record 是一套排球电子记录与计分网站，目标是用数字化流程代替手写记录表。项目依据仓库内的纸质记录表和位置轮次表设计界面，并参考 FIVB 规则实现比赛流程、轮转、暂停、换人、自由人、判罚、纠错、局间交接和赛后汇总。
 
 - GitHub：<https://github.com/sanmuyoulong/volleyball-record>
-- 生产网站：<https://volleyball-record.vercel.app/>
-- Sites 在线站点：<https://volley-record-oscar.berry-bread-6188.chatgpt.site/>
-- 联系邮箱：`2318390047@qq.com`
-- 当前仓库状态：按项目所有者要求使用私有仓库，未来可能公开和开源
-- 当前部署：Vercel Hobby 通过 GitHub `main` 自动部署；Sites 为现有公开站点，持续同步发布，静态目录为 `dist/client`
+- 正式网站 [volleyrecord.cn](https://volleyrecord.cn/)，由阿里云 ECS 上的 Nginx 提供静态文件。
+- GitHub 保存源码。生产发布使用 `dist/client/`，与推送代码分开执行。
+- 使用和分发范围见 [项目许可](LICENSE.md) 和 [第三方材料说明](NOTICE.md)。
+- [小程序早期交接稿](docs/archive/HANDOFF-miniprogram.md)仅作历史参考。
 
 项目的定位目前仍是“可运行、可演示、可小规模试用的专业原型”，不应直接宣称为 FIVB 官方认证系统。
 
@@ -69,7 +67,7 @@ Volley Record 是一套排球电子记录与计分网站，目标是用数字化
 8. 达到胜局数后完成赛后核对、结束时间和备注确认。
 9. 导出完整比赛 JSON，或通过浏览器打印对话框保存完整比赛 PDF。
 
-首页另有“联系与反馈”入口，显示项目邮箱并通过 `mailto:` 唤起用户设备的默认邮件客户端。
+首页提供交互式记分演示。游客可直接进入比赛记录，管理赛事和队伍请进入本机控制台。
 
 ### 技术统计流程（2026-10-11 新增）
 
@@ -138,79 +136,34 @@ Volley Record 是一套排球电子记录与计分网站，目标是用数字化
 - 页面根节点在规则切换、赛前步骤切换和计分操作中保持稳定，入场动画只在真正切换页面时播放。
 - 桌面和移动端响应式布局。
 
-### 4.5 赛事管理（MVP）
+### 4.5 本机赛事管理
 
-赛事管理为赛前组织与赛后归档闭环，独立于记分核心，记分逻辑对赛事完全无感知：
+从 `/console/` 进入赛事目录。首次访问需在 `/login/` 使用体验身份登录。队伍库支持导入名单，赛事可分组、添加队伍并手动创建对阵。把队伍带入比赛时会保存名单快照。
 
-- 创建赛事（名称、地点、开始日期、备注）。
-- 录入队伍：用「队伍数量」（2–32）一次生成对应数量的队伍行，再填写每队名称与分组（1–8 组）；在队伍行内同步录入该队名单（号码 / 姓名 / 自由人）。不再提供「赛制」下拉与自动排程。
-- 创建比赛：在赛事详情点「新建比赛」，弹窗选择主队与客队，双方名单一并带入记录页；进入比赛落在赛前设置向导（`screen="setup"`，两队已预填），无需手动建队。
-- 对阵图（bracket）功能已移除：不再按赛制自动生成 fixture / 对阵图。
-- 小组积分表：按排球规则排名（胜场 → 局胜率 → 小分胜率），按分组分表；无已记录比赛时显示提示文案。
-- 比赛记录回流：每场记分通过 `syncActiveMatch()` 把赛果写回所属赛事的比赛列表摘要（队名、`局分 x : y`、状态），积分表实时更新。
-- 删除：删除单场比赛（「比赛」列表里的删除按钮，应用内确认弹窗生效）会一并清理其归档；删除赛事会连带清理其下全部比赛归档。
-
-纯函数引擎位于 `src/tournament-rules.js`（`computeStandings` 积分计算、`resultFromMatch` 赛果推导），与 `rules.js` 同一定位，可独立单测；`generateSchedule` 赛程生成已随对阵图移除。
+每场比赛共用基本信息，分别保存计分、主队和客队技术统计。正式计分开始后以计分记录为准，确认结束后纳入积分榜。归档比赛可恢复，归档期间不计入积分榜。具体步骤见[控制台说明](docs/console.md)。
 
 ## 5. 技术架构
 
-项目是无框架、无打包器、无运行时第三方依赖的静态前端：
+项目以静态 HTML、CSS 和浏览器 ES 模块运行。首页动效使用已打包的组件，正常构建网站无需重新生成该组件。
 
-| 文件 / 目录 | 职责 |
+| 页面或模块 | 职责 |
 | --- | --- |
-| `index.html` | 平台介绍首页与功能导航，链接到各独立功能页 |
-| `record/index.html` | 比赛记分入口、赛前设置与计分页模板，引用 `../src/app.js` |
-| `tournaments/index.html` | 赛事管理独立栏目页（列表、创建、详情、赛制/队伍/对阵图/积分表），引用 `../src/tournaments.js` |
-| `styles.css` | 全部界面、响应式和打印样式（根目录） |
-| `src/` | 前端 ES 模块：`app.js` 引导入口；`state.js` 数据层；`audit.js` 审计；`ui.js` DOM 工具；`logic.js` 比赛业务 mutation；`render.js` 渲染与弹窗；`rules.js` 规则纯函数；`roster-import.js` 名单解析；`tournament-rules.js` 赛事纯函数引擎（赛程/积分/赛果）；`tournaments.js` 赛事管理页面 |
-| `assets/` | 静态资源：`favicon.ico`、参考 PDF（记录表.pdf / 中文位置表.pdf）、示例截图 |
-| `server.mjs` | 本地静态文件服务器，默认端口 `4173` |
-| `tests/` | Node 单元测试（引用 `../src/rules.js`、`../src/roster-import.js`） |
-| `scripts/` | Chrome 端到端、视觉流程、PDF、名单导入和赛后确认检查 |
-| `.openai/hosting.json` / `scripts/build-sites.mjs` | Sites 项目标识与生产构建适配；`dist/` 为忽略的构建产物 |
+| `index.html`、`assets/home.css`、`src/home-demo.js` | 首页布局和交互演示 |
+| `design/home-stage/`、`src/home-stage.js`、`src/home-stage.css` | 首页动效源工程、生成的模块和样式 |
+| `record/index.html`、`src/record-entry.js` | 按链接参数进入计分或技术统计，受管理比赛先载入比赛数据 |
+| `src/app.js`、`src/logic.js`、`src/render.js` | 计分启动、比赛操作和界面渲染 |
+| `src/state.js`、`src/audit.js`、`src/rules.js` | 状态、审计和比赛规则 |
+| `src/statistics*.js`、`src/setter*.js`、`src/attack*.js` | 技术统计、二传和进攻分析 |
+| `src/roster-import.js`、`src/tournament-rules.js` | 名单导入、积分和赛果计算 |
+| `console/`、`login/`、`src/console*.js`、`src/session.js` | 本机赛事管理、数据仓库和体验会话 |
+| `src/managed-record.js` | 将计分和统计应用接入控制台比赛 |
+| `tournaments/index.html`、`src/tournaments-redirect.js` | 兼容旧书签，保留赛事 ID 并跳转到控制台 |
+| `help/`、`help/tutorial/` | 使用指南和视频教程 |
+| `styles.css`、`assets/workspace.css` | 基础、打印、工作区和响应式样式 |
+| `src/legal-notice.js`、`assets/legal.css` | 使用声明及正式域名的备案链接 |
+| `server.mjs`、`scripts/`、`tests/` | 本地预览、构建、浏览器检查和单元测试 |
 
-### 5.1 目录布局与分层设计
-
-项目采用「多页面入口 + 源码/资源分层」结构，目的是为后续增加独立功能模块建立清晰边界，同时保留零运行时依赖的静态前端特性。
-
-```text
-volleyball-record/
-├── index.html            # 平台介绍首页与多功能导航
-├── record/index.html     # 独立比赛记分页面，引用 ../src/app.js
-├── tournaments/index.html # 赛事管理页面（列表与详情），引用 ../src/tournaments.js
-├── styles.css            # 全部界面、响应式、打印样式
-├── server.mjs            # 本地静态服务器，默认端口 4173
-├── package.json          # 开发、测试与 Sites 生产构建脚本
-├── .openai/hosting.json  # Sites 项目标识
-├── HANDOFF.md / README.md
-├── src/                  # 前端 ES 模块（同目录相对引用 ./xxx.js）
-│   ├── app.js            # 引导入口：根节点监听 + 启动 render()
-│   ├── state.js          # 数据层：状态/存储/初始化·恢复·归一化/保存/快照
-│   ├── audit.js          # 审计：可逆操作栈（latestReversibleAction/recordAuditAction/reverseLatestAction）
-│   ├── ui.js             # DOM 工具：根节点 + escapeHTML/toast/showValidation
-│   ├── logic.js          # 业务：改变比赛事实的 mutation（得分/换人/制裁/轮转…）
-│   ├── render.js         # 渲染：三屏调度/模板/事件绑定/弹窗/导出
-│   ├── rules.js          # 规则纯函数（可独立测试）
-│   ├── roster-import.js  # CSV/XLSX 名单解析
-│   └── tournaments.js    # 赛事管理页面：赛事列表/创建/详情与比赛增删
-├── assets/               # 静态资源（favicon + 参考 PDF + 示例图）
-│   ├── favicon.ico
-│   ├── 记录表.pdf  中文位置表.pdf
-│   └── sample-page.png  rules-selection.png
-├── tests/                # Node 单元测试，引用 ../src/rules.js、../src/roster-import.js
-├── scripts/              # 浏览器端到端（_browser.mjs 统一启动，截图默认落 assets/）
-├── dist/  output/  tmp/  # 构建/生成产物，已 gitignore
-└── .workbuddy/           # 本地记忆（绝不提交，见第 17 节维护原则）
-```
-
-分层约束与迁移要点：
-
-1. 模块之间一律使用 `./xxx.js` 同目录相对引用；比赛应用由 `record/index.html` 通过 `../src/app.js` 启动，测试引用 `../src/*`，浏览器脚本默认访问 `/record/`。
-2. 模块依赖方向：`state.js` / `audit.js` / `ui.js` 是叶子（无内部依赖）；`logic.js` 依赖这三个；`render.js` 同时依赖 `logic.js` 与 `state.js`。`render.js` ↔ `logic.js` 存在双向调用（渲染触发业务、业务回调重渲染），采用 ESM 循环导入 + 运行时调用，链接期安全。
-3. 测试只依赖 `rules.js` / `roster-import.js` 的纯函数，不引用 `app.js` 内部符号，拆分不会破坏单测。
-4. 部署：Sites 使用 `npm run build` 生成 Cloudflare Worker 兼容的 `dist/`；Vercel 仍可直接托管源目录中的静态文件。前端无运行时第三方依赖。
-5. 本地记忆目录 `.workbuddy/` 由本机生成、含个人工作日志，按约定绝不提交；提交时显式 `git add <明确文件>`，不使用 `git add -A`。
-6. 赛事管理页面（`tournaments/index.html` + `src/tournaments.js`）只依赖 `state.js` 的数据层原语，不加载记分应用；进入比赛一律通过跳转 `/record/?match=<id>` 完成，因此记分逻辑对赛事的存在无感知。
+`dist/` 由网站构建脚本重建。`tmp/` 和 `output/` 还包含独立视频工程、交付件和验收资料，不能整目录当作缓存清空。
 
 页面状态由 `state.screen` 控制：
 
@@ -222,13 +175,11 @@ volleyball-record/
 
 ## 6. 状态与数据模型
 
-当前没有服务器数据库，所有比赛数据只保存在用户当前浏览器：
+游客计分与统计使用 localStorage。控制台使用 IndexedDB，演示会话使用 sessionStorage。当前没有服务器数据库。
 
-- 主状态键：`volley-record-state-v1`（始终代表"当前正在记录的这一场"）
-- 恢复快照键：`volley-record-recovery-v1`
-- 赛事索引键：`volley-record-tournaments-v1`
-- 活动比赛槽：`volley-record-active-match-v1`
-- 比赛归档键：`volley-record-match-<matchId>`
+- 游客计分和恢复快照使用 `volley-record-state-v1` 和 `volley-record-recovery-v1`。
+- 游客统计使用 `volley-record-statistics-v1`。
+- 控制台数据库为 `volley-console-v1`。
 
 顶层状态主要包括：
 
@@ -259,19 +210,10 @@ volleyball-record/
 
 ### 6.1 赛事与比赛归属
 
-赛事只是比赛的容器，不参与任何记分规则。采用「活动槽 + 归档」模型：
+`src/console-repository.js` 管理队伍、赛事、比赛和迁移备份。写入时检查版本号，避免旧标签页覆盖新记录。游客另存会创建独立比赛并保留原稿。
 
-- 赛事索引 `volley-record-tournaments-v1`：数组，每项为 `{ id, name, venue, startDate, note, createdAt, matches[] }`。
-- `matches[]` 只保存摘要 `{ id, teamA, teamB, scoreText, status, updatedAt }`，不保存完整比赛数据。
-- 每场比赛的完整数据归档在 `volley-record-match-<matchId>`，由 `state.js` 的 `syncActiveMatch()` 在每次 `saveState()` 时写入，并刷新所属赛事里的摘要。
-- `state.matchId` / `state.tournamentId` 记录归属；两者为 `null` 即独立比赛，行为与赛事功能上线前完全一致，旧数据无需迁移。
+首次进入控制台时会读取旧赛事索引 `volley-record-tournaments-v1` 和逐场归档 `volley-record-match-<matchId>`。迁移保留原始数据，重复运行不会重复创建记录。只有摘要的比赛会标记为原记录缺失。维护旧链接时也要验证迁移和备份恢复。
 
-关键约束：
-
-1. 切换或新建比赛前必须先归档当前活动槽里的比赛（`src/tournaments.js` 的 `archiveCurrentMatch()`），否则未归档的进度会丢。
-2. 从 JSON 导入比赛时必须清空 `matchId` / `tournamentId` 并清除活动槽，否则导入的数据会写回原比赛归档、覆盖真实记录。
-3. 恢复快照**不**清空归属（快照本来就属于当前这场比赛）。
-4. 同一时刻只有一个活动比赛，符合实际使用场景：一次只记录一场比赛。
 
 ## 7. 关键规则实现说明
 
@@ -313,7 +255,7 @@ http://127.0.0.1:4173/
 http://127.0.0.1:4173/record/
 ```
 
-项目没有运行时第三方依赖。`server.mjs` 用于本地预览；`npm run build` 生成 Sites 部署产物；Vercel 仍可直接托管源目录中的静态文件。
+`npm run build` 重建 `dist/`。在 PowerShell 设置 `$env:VOLLEY_PREVIEW_BUILD='1'` 后运行 `npm run dev` 可单独预览 `dist/client/`。
 
 ## 9. 测试与验证
 
@@ -323,35 +265,33 @@ http://127.0.0.1:4173/record/
 npm test
 ```
 
-覆盖规则胜负判定、决胜局、轮转、轮次校验、自由人资格、名单导入，以及赛事积分计算和赛果推导。当前预期为 15 项通过（对阵图赛程生成相关测试已随功能移除）。
+覆盖比赛规则、轮次、名单导入、计分与技术统计、控制台数据模型、积分和赛果推导。
 
 ### 9.2 浏览器流程测试
 
-先保持本地服务器运行，再打开另一个终端执行：
+控制台、声明和 UI 检查默认访问 4174 端口。在一个 PowerShell 终端运行以下命令。
 
 ```powershell
-node scripts/setup-flow-test-valid.mjs
-node scripts/visual-test-chrome.mjs sample-page.png
-npm run test:advanced
-npm run test:import-end
-npm run test:pdf
-node scripts/tournament-features-check.mjs
-node scripts/tournament-delete-check.mjs
-node scripts/tournament-record-sync-check.mjs
-node scripts/tournament-teams-edit-check.mjs
-node scripts/tournament-flow-check.mjs
+npm run build
+npm run build:offline
+$env:PORT='4174'
+$env:VOLLEY_PREVIEW_BUILD='1'
+npm run dev
 ```
 
-重点覆盖：
+在另一个终端执行以下检查。离线测试直接打开生成的单文件。
 
-- 正式规则和三局两胜赛前流程。
-- 页面根节点稳定性，避免操作时出现“假刷新”。
-- 加减分、暂停、换人、局间轮次和历史比分。
-- 自由人、判罚、审计纠错、JSON 恢复和自动快照。
-- CSV/XLSX 导入、比赛结束确认和打印 PDF。
-- 赛事：创建 → 队伍数量 + 名单录入（含分组）→ 选两队新建比赛带入名单 → 积分表渲染（无对阵图）。
-- 赛事：删除比赛（应用内确认弹窗生效）与删除赛事（连带清理比赛归档）。
-- 赛事：选两队建比赛记录并打完 3-0 → 比赛列表摘要显示队名与局分、积分表按排球规则排名。
+```powershell
+npm run test:console:storage
+npm run test:console
+npm run test:console:offline
+npm run test:legal
+npm run test:legal:offline
+npm run test:ui
+npm run test:ui:offline
+```
+
+控制台测试覆盖旧赛事链接、数据迁移、名单导入、计分与统计隔离、保存冲突和备份恢复。其他专项流程及默认 4173 端口的检查见 [README](README.md)。
 
 浏览器脚本统一通过 `scripts/_browser.mjs` 的 `launchBrowser()` 启动，Playwright 与 Chrome 路径支持环境变量覆盖：
 
@@ -377,49 +317,27 @@ node scripts/tournament-flow-check.mjs
 
 当前不是服务器直接生成二进制 PDF，因此不同浏览器的打印结果可能略有差异。主要验收环境为桌面版 Chrome。
 
-## 11. GitHub 与 Vercel 部署
+## 11. 源码同步与网站发布
 
-远端仓库：
+1. 在 [GitHub 仓库](https://github.com/sanmuyoulong/volleyball-record)核对 `main` 的提交，检查工作区并逐项选择本次改动。
+2. 运行单元测试、网站和离线构建，再执行相关浏览器检查。
+3. 推送后核对远端提交。生产部署单独进行，发布前保留当前线上版本以便回滚。
+4. 正式站点仅发布 `dist/client/` 下的网站文件。增量更新要同步检查已删除的旧资源。不要上传项目根目录、临时目录或本地备份。
+5. 发布后检查 HTTPS、首页、比赛记录、控制台、帮助和旧赛事链接。确认 `volleyrecord.cn` 与 `www.volleyrecord.cn` 页脚的备案链接指向工信部备案系统。
 
-```text
-origin  https://github.com/sanmuyoulong/volleyball-record.git
-```
-
-生产部署配置：
-
-- Framework Preset：`Other`
-- Root Directory：`./`
-- Build Command：空
-- Output Directory：`.` 或默认根目录
-- Environment Variables：无
-- Production Branch：`main`
-
-日常发布流程：
-
-```powershell
-git status --short --branch
-git diff --check
-npm test
-git add <明确的文件列表>
-git commit -m "描述本次修改"
-git push origin main
-```
-
-推送 `main` 后，Vercel 自动创建生产部署并更新固定地址。其他分支通常只创建预览部署。部署失败时应先查看 Vercel 的 Deployments 日志；不要在没有验证的情况下反复 Redeploy。
 
 ## 12. 安全、隐私与数据责任
 
-- 当前无账户系统，也没有后端上传行为。
-- 名单、裁判姓名、比赛记录和恢复快照保存在本机浏览器 `localStorage`。
+- 体验登录只提供本机会话，比赛数据保存在浏览器的 localStorage 和 IndexedDB 中。
 - CSV/XLSX 在浏览器本地解析，不上传服务器。
 - 清理浏览器数据或更换设备会丢失本地比赛，应在重要比赛中定期导出 JSON。
-- 项目邮箱已按所有者要求公开展示，可能收到垃圾邮件。
+- 分享备份或报表前检查其中的名单和个人信息。
 - 禁止把密码、API Key、私人令牌或真实生产环境机密写入仓库。
 - 如果未来加入云数据库，应先定义隐私政策、数据保留周期、删除机制、访问角色和传输加密。
 
 ## 13. 已知限制
 
-1. 没有登录、比赛所有权和角色权限。
+1. 仅提供本机演示登录，尚无真实账号、比赛所有权和角色权限。
 2. 没有云端数据库、跨设备同步或多人实时协作。
 3. 没有离线 PWA 和断网后的可靠同步策略。
 4. “赛后确认”是流程记录，不是真正的电子签名或身份认证。
@@ -428,7 +346,6 @@ git push origin main
 7. PDF 依赖浏览器打印，不是后端生成文件。
 8. 主要在 Windows Chrome 验证，Safari、Firefox、iPad 和不同打印机尚未系统验收。
 9. 当前规则实现尚未由赛事官方或专业裁判完成正式认证。
-10. Vercel Hobby 面向个人、非商业项目；公开商业运营前应重新确认计划和条款。
 
 ## 14. 推荐后续路线
 
@@ -444,9 +361,9 @@ git push origin main
 ### P1：赛事管理最小闭环
 
 - 建立用户、组织、赛事、球队、成员、比赛和赛事阶段的数据模型。
-- 支持创建赛事、导入球队名单，以及 4–8 支球队的循环赛和单淘汰赛程。
+- 在手动创建对阵的基础上，支持 4–8 支球队的循环赛和单淘汰赛自动编排。
 - 增加赛事管理员、主记录员、裁判员和只读观众角色，并按赛事与比赛控制权限。
-- 将现有单场记录状态改为按 `matchId` 载入和保存，使比赛列表可直接进入记录台。
+- 为现有按比赛编号读写的记录台增加服务端权限校验。
 - 接入云端数据库和只追加事件日志，同时保留本机缓存、断线记录和恢复同步能力。
 - 为每场比赛提供无需登录的只读实时比分链接，并自动汇总赛事积分、排名和晋级结果。
 - 支持导出整届赛事的赛程、比赛记录、结果和归档资料。
@@ -461,9 +378,9 @@ git push origin main
 - 在真实赛事验证复用意愿后，再加入免费版、单届赛事版和组织订阅版。
 - 在线支付、自动续费、退款和发票流程应在经营主体、备案与支付合规路径确认后实施。
 
-### P3：开源与产品化
+### P3：维护与产品化
 
-- 选择并添加开源许可证。
+- 更新版本时同步核查许可范围和第三方材料来源。
 - 增加 `CONTRIBUTING.md`、Issue 模板、安全政策和版本发布说明。
 - 增加无障碍、键盘操作、多语言和更完整的移动端体验。
 - 建立规则版本号和规则变更记录，避免旧比赛被新规则静默改变。
@@ -490,7 +407,7 @@ git push origin main
 - [ ] 打开审计日志并完成一次带原因的纠错。
 - [ ] 导出完整比赛 PDF并检查分页。
 - [ ] 运行全部单元测试和浏览器流程测试。
-- [ ] 推送一个测试提交，确认 Vercel 自动部署。
+- [ ] 核对 GitHub 主分支提交，发布时另行核对正式站点的文件版本。
 - [ ] 阅读两份参考 PDF，并由懂规则的人员确认关键记录方法。
 
 ## 17. 维护原则
