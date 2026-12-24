@@ -1,48 +1,145 @@
 <!doctype html>
 <html lang="zh-CN" data-type="software">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="为校园与俱乐部赛事设计的排球记录工具。比赛计分、技术统计、本机赛事管理，支持 PDF 与 JSON 导出，无需登录即可开始记录。" />
-  <meta name="page-type" content="software" /><meta name="site-kind" content="software" /><meta name="theme-color" content="#f5f7fb" />
-  <title>Volley Record · 排球赛事记录与管理平台</title><link rel="stylesheet" href="styles.css?v=b1" />
-    <link rel="stylesheet" href="src/home-stage.css" />
-    <link rel="stylesheet" href="assets/workspace.css?v=b1" /><link rel="icon" href="assets/favicon.ico?v=b1" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta property="og:title" content="Volley Record · 排球赛事记录与管理平台" />
+  <meta property="og:description" content="逐球计分、记录技术统计、导出比赛记录表，无需登录即可开始。" />
+  <meta property="og:type" content="website" />
+  <title>Volley Record · 排球赛事记录与管理平台</title>
+  <link rel="stylesheet" href="styles.css?v=b1" />
+  <link rel="stylesheet" href="src/home-stage.css" />
+  <link rel="stylesheet" href="assets/workspace.css?v=b2" />
+  <link rel="stylesheet" href="assets/home.css?v=b2" />
+  <link rel="stylesheet" href="assets/legal.css" />
+  <link rel="icon" href="assets/favicon.ico?v=b1" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳至主要内容</a>
   <div class="app-frame">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Volley Record 首页"><img class="brand-mark" src="assets/volley-record.svg" alt="" /><span><strong>VOLLEY RECORD</strong><small>排球赛事工作台</small></span></a>
-      <nav class="product-nav" aria-label="产品功能"><a class="active" aria-current="page" href="./">首页</a><a href="record/">比赛记录</a><a href="console/">控制台</a><a href="help/">帮助中心</a></nav>
-      <a class="ghost-button compact topbar-cta" href="login/">体验登录 ↗</a>
+      <a class="brand" href="./" aria-label="Volley Record 首页">
+        <img class="brand-mark" src="assets/volley-record.svg" width="36" height="36" alt="" />
+        <span><strong>VOLLEY RECORD</strong><small>排球赛事工作台</small></span>
+      </a>
+      <nav class="product-nav" aria-label="产品功能">
+        <a class="active" aria-current="page" href="./">首页</a>
+        <a href="record/">比赛记录</a><a href="console/">控制台</a><a href="help/">帮助中心</a>
+      </nav>
+      <a class="ghost-button compact topbar-cta" href="login/">
+        <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>体验登录
+      </a>
     </header>
     <main class="home-page launch" id="main-content">
       <section class="launch-hero" aria-labelledby="home-title" data-enter>
-        <div class="launch-copy">
-          <span class="sheet-label">VOLLEY RECORD <i></i> 排球电子记录表</span>
-          <h1 id="home-title">场边记分，<br>落在原表上。</h1>
-          <p>点一下得分格，比分、发球权与轮次同步更新。<br>从赛前首发到最后一球，留下完整的比赛记录。</p>
-          <div class="launch-actions"><a class="primary-button blue" href="record/">开始记录 <span>→</span></a><a class="ghost-button" href="console/">赛事控制台</a></div>
-          <small>免登录记录 <i>·</i> 本机自动保存 <i>·</i> 支持离线</small>
-        </div>
-        <section class="sheet-demo" data-demo-stage aria-label="互动记分演示">
-          <header><span><i class="live-indicator"></i> 临场记录</span><small>互动演示</small></header>
-          <div class="demo-desk"><div class="demo-fixture"><strong>城市排球邀请赛</strong><span>第二局 · 六人制</span></div>
-            <div class="demo-tally"><div><small>队伍 A</small><b>海风队</b></div><strong data-demo-score>18</strong><i>:</i><strong data-away-score>17</strong><div><small>队伍 B</small><b>山城队</b></div></div>
-            <div class="demo-paper"><div class="demo-paper-title"><b>局内得分记录</b><small>POINTS</small></div><div data-demo-lines></div></div>
-            <p class="demo-feedback" data-demo-event role="status">点蓝框，记录这一球。</p>
+        <svg class="court-art" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <pattern id="halftone" width="11" height="11" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.15" fill="#518ef5"/>
+            </pattern>
+            <linearGradient id="flight" x1="0" y1="0" x2="1" y2="0">
+              <stop stop-color="#d8ebff" stop-opacity="0"/><stop offset="1" stop-color="#97c0ff"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#flight)" opacity=".46" d="M130 640C650 572 1172 244 1450 -120V640Z"/>
+          <path fill="url(#flight)" opacity=".6" d="M320 640C840 544 1270 280 1450 28V640Z"/>
+          <path fill="url(#halftone)" opacity=".32" d="M240 650Q880 496 1450 186V650Z"/>
+          <g fill="none" stroke="#fff" opacity=".86">
+            <path stroke-width="3" d="M-80 650Q950 502 1490 -88M256 660Q1100 501 1488 92"/>
+            <path d="M264 640Q1100 484 1488 74M300 640Q1100 518 1488 110M360 640Q1100 536 1488 128"/>
+            <path stroke-width="5" d="M596 706L1570 317M1262 379L1506 586M1224 546L1282 646"/>
+          </g>
+        </svg>
+        <div class="launch-wrap">
+          <div class="launch-copy">
+            <span class="sheet-label"><i aria-hidden="true"></i>排球电子记录表</span>
+            <h1 id="home-title">从第一球，<br><span>到最后一分。</span></h1>
+            <p>点击得分格，比分、发球权和轮次同步更新。<br>赛后可导出完整的比赛记录表和技术统计报告。</p>
+            <div class="launch-actions">
+              <a class="primary-button blue" href="record/">开始记录
+                <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+              </a>
+              <a class="ghost-button" href="console/">赛事控制台</a>
+            </div>
+            <ul class="launch-benefits"><li>免登录记录</li><li>本机自动保存</li><li>支持离线</li></ul>
           </div>
-          <footer><button class="demo-point" data-demo-point type="button">海风队 +1</button><button class="demo-point" data-away-point type="button">山城队 +1</button><button class="demo-replay" type="button" data-demo-reset>↻ 重播</button></footer>
-
-        </section>
+          <section class="sheet-demo" data-demo-stage aria-label="互动计分演示">
+            <div class="demo-board">
+              <header>
+                <span><i aria-hidden="true"></i>互动演示</span>
+                <span>城市排球邀请赛</span>
+                <button class="demo-replay" type="button" data-demo-reset>
+                  <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>重播
+                </button>
+              </header>
+              <div class="demo-tally">
+                <div class="demo-team">
+                  <svg viewBox="0 0 64 68" aria-hidden="true">
+                    <path fill="#1761ed" stroke="#8ecfff" stroke-width="2.5" d="M32 3 59 12V32Q58 51 32 65 6 51 5 32V12Z"/>
+                    <path fill="#fff" d="M9 36Q22 8 50 20 33 17 27 31 36 25 53 28 43 29 38 35 28 45 9 36Z"/>
+                    <path fill="#99eaff" d="M12 40Q26 48 42 36 49 31 55 32 48 36 43 44 33 56 19 48Z"/>
+                  </svg>
+                  <b>海风队</b>
+                </div>
+                <div class="demo-result">
+                  <small>第 2 局</small>
+                  <div><strong data-demo-score>18</strong><i>:</i><strong data-away-score>17</strong></div>
+                  <span data-demo-serve>海风队发球</span>
+                </div>
+                <div class="demo-team">
+                  <svg viewBox="0 0 64 68" aria-hidden="true">
+                    <path fill="#e85b21" stroke="#ffbe74" stroke-width="2.5" d="M32 3 59 12V32Q58 51 32 65 6 51 5 32V12Z"/>
+                    <path fill="#ffbf62" d="M9 35 21 21 41 49H21Z"/>
+                    <path fill="#fff" d="M12 42 34 13 55 39 49 46 34 25 29 33 34 31 42 45 33 40 22 50Z"/>
+                  </svg>
+                  <b>山城队</b>
+                </div>
+              </div>
+            </div>
+            <div class="demo-desk">
+              <div class="demo-paper-title">
+                <b>局内得分记录</b>
+                <span class="demo-feedback" data-demo-event role="status">点击彩色格，试记一分</span>
+              </div>
+              <div class="demo-paper" data-demo-lines></div>
+              <div class="demo-actions">
+                <button class="demo-point" data-demo-point type="button">海风队 <b>+1</b></button>
+                <button class="demo-point" data-away-point type="button">山城队 <b>+1</b></button>
+              </div>
+            </div>
+          </section>
+        </div>
       </section>
-      <section class="launch-tools" aria-label="记录工具"><h2>比赛工作区</h2><div class="launch-links">
-        <a href="record/?mode=score"><span class="module-icon" aria-hidden="true">＋</span><div><h3>比赛计分</h3><p>六人制与五人制 · 逐局记录</p></div><b>↗</b></a>
-        <a href="record/?mode=statistics"><span class="module-icon" aria-hidden="true">▥</span><div><h3>技术统计</h3><p>B6 原表 · 逐人记录与分析</p></div><b>↗</b></a>
-        <a href="help/"><span class="module-icon" aria-hidden="true">≡</span><div><h3>记录员指南</h3><p>赛前准备、临场操作与导出</p></div><b>↗</b></a>
-      </div></section>
+      <section class="launch-tools" aria-labelledby="tools-title">
+        <h2 id="tools-title">比赛工作区</h2>
+        <div class="launch-links">
+          <a href="record/?mode=score">
+            <svg aria-hidden="true" class="module-icon line-icon" viewBox="0 0 24 24">
+              <rect x="2" y="5" width="20" height="15" rx="2.5"/><path d="M7 3v4m10-4v4M12 5v15m-6-8 1.5-1v5M16 11h2l-2 5"/>
+            </svg>
+            <div><h3>比赛计分</h3><p>六人制排球与五人制气排球</p></div>
+          </a>
+          <a href="record/?mode=statistics">
+            <svg aria-hidden="true" class="module-icon line-icon" viewBox="0 0 24 24">
+              <path d="M3 3v16a2 2 0 0 0 2 2h16"/><path stroke-width="3" d="M8 15v-4m5 4V4m5 11V8"/>
+            </svg>
+            <div><h3>技术统计</h3><p>逐人填写 B6 技术统计表</p></div>
+          </a>
+          <a href="help/">
+            <svg aria-hidden="true" class="module-icon line-icon" viewBox="0 0 24 24">
+              <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14M6 9h2m8 0h2M6 13h2m8 0h2"/>
+            </svg>
+            <div><h3>记录员指南</h3><p>视频演示与分步操作说明</p></div>
+          </a>
+        </div>
+      </section>
     </main>
   </div>
-  <link rel="stylesheet" href="assets/legal.css" /><script type="module" src="src/legal-notice.js"></script><script type="module" src="src/home-demo.js"></script>
+  <script type="module" src="src/legal-notice.js"></script>
+  <script type="module" src="src/home-demo.js?v=b2"></script>
 </body>
 </html>

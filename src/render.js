@@ -408,12 +408,17 @@ export function renderScore() {
   const set = currentSet();
   const profile = currentProfile();
   const sheetView = scoreViewOverride ? scoreViewOverride === "sheet" : wideSheet.matches;
+  // Compare by team, since the same side can display either team after a court change.
+  const previousScores = content.dataset.setNumber === String(set.number)
+    ? Array.from(content.querySelectorAll(".team-score"), el => [el.dataset.team, el.querySelector(".big-score").textContent])
+    : [];
+  content.dataset.setNumber = set.number;
   content.dataset.view = sheetView ? "sheet" : "buttons";
   const viewed = state.match.sets[state.viewSetIndex] || set;
   const lastTeam = set.rallies.at(-1)?.winner;
   const instruction = sheetView && viewed !== set ? "正在核对历史局，选择当前局继续点表记分。" :
     set.ended ? (state.match.endingPending ? "比分已达结束条件，请确认比赛结果。" : "本局结束，请核对局比分。") : (set.rallies.length ? set.events.at(-1)?.text : "") ||
-    (sheetView ? "裁判判分后，点得分队蓝框内的下一分。" : "裁判判分后，点得分队的加分按钮。");
+    (sheetView ? "裁判判分后，点击得分队下一分的彩色格。" : "裁判判分后，点得分队的加分按钮。");
   content.innerHTML = `
     <div class="match-toolbar">
       <div class="match-context">
@@ -440,6 +445,11 @@ export function renderScore() {
       ${operationsHTML(set)}
     </div>`;
   bindScoreActions();
+  for (const [team, before] of previousScores) {
+    if (String(set.score[team]) !== before) {
+      content.querySelector(`.team-score[data-team="${team}"] .big-score`).classList.add("score-changed");
+    }
+  }
 }
 
 export function scoreboardHTML(set) {

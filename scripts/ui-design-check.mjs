@@ -42,6 +42,11 @@ try {
     assert.equal(await page.locator("[data-demo-score]").textContent(), "24");
     await page.locator("[data-demo-reset]").click();
     assert.equal(await page.locator("[data-demo-score]").textContent(), "18");
+    await page.locator("[data-away-point]").click();
+    assert.equal(await page.locator("[data-away-score]").textContent(), "18");
+    assert.equal(await page.locator("[data-demo-serve]").textContent(), "山城队发球");
+    await page.locator('[data-sheet-team="0"]').click();
+    assert.equal(await page.locator("[data-demo-serve]").textContent(), "海风队发球");
     assert.equal(await page.evaluate(() => JSON.stringify({ ...localStorage })), before, "Preview must not mutate saved matches");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.locator("[data-demo-point]").click();
@@ -75,6 +80,9 @@ try {
     if (!desktop) await page.locator(".sheet-open").click();
     await page.locator('[data-sheet-team="0"]').click();
     assert.deepEqual(await snapshot(), [beforePoint[0] + 1, beforePoint[1]]);
+    assert.equal(await page.locator('.team-score[data-team="0"] .score-changed').count(), 1);
+    assert.equal(await page.locator('.team-score[data-team="1"] .score-changed').count(), 0);
+    assert.equal(await page.locator(".score-changed").evaluate(el => el.getAnimations().length), 0, "Reduced motion keeps the scoreboard still");
     await page.locator('[data-score-action="undo-point"]').click();
     assert.deepEqual(await snapshot(), beforePoint);
     await page.locator('[data-score-action="guidance"]').click();

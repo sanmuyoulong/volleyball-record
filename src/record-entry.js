@@ -38,23 +38,23 @@ if (!ready) { /* Guard resolves before importing recording engines. */ } else if
   } catch {}
   app.innerHTML = `
     <section class="record-choice page-enter" aria-labelledby="record-choice-title">
-      <div class="record-choice-heading"><h1 id="record-choice-title">比赛记录</h1><p>选择本场要填写的记录。已有的比赛可以从上次停下的位置继续。</p></div>
+      <div class="record-choice-heading"><h1 id="record-choice-title">比赛记录</h1><p>选择记录方式，新建比赛或继续上次的记录。</p></div>
       <div class="record-mode-grid">
         <a class="record-mode-card" id="choose-scoring" href="?mode=score">
           <span class="record-mode-icon" aria-hidden="true">25<span>:</span>23</span>
-          <h2>计分</h2><p>选择比赛规则，登记名单与轮次，记录得分、暂停、换人和临场事件。</p>
+          <h2>比赛计分</h2><p>登记名单与轮次，逐球计分，记录暂停、换人和判罚。</p>
           <span class="record-mode-tags"><span>规则选择</span><span>比分与轮转</span><span>比赛记录表</span></span>
           <strong>${savedScore?.screen && savedScore.screen !== "record" ? "继续计分" : "进入计分"} <span>→</span></strong>
           ${savedScore?.screen && savedScore.screen !== "record" ? `<em>已保存：${escapeHTML(savedScore.meta?.competition || "未命名比赛")}</em>` : ""}
         </a>
         <a class="record-mode-card statistics-choice" id="choose-statistics" href="?mode=statistics">
           <span class="record-mode-icon statistics-symbol" aria-hidden="true"><i></i><i></i><i></i><span>＋</span></span>
-          <h2>技术统计</h2><p>填写赛前信息与队员名单，按 B6 联赛技术统计表逐人记录五项技术表现。</p>
+          <h2>技术统计</h2><p>逐人记录五项技术表现，汇总成 B6 技术统计表。</p>
           <span class="record-mode-tags"><span>原表格式</span><span>点击加减</span><span>自动汇总</span></span>
           <strong>${savedStatistics?.screen === "table" ? "继续技术统计" : "填写赛前信息"} <span>→</span></strong>
           ${savedStatistics ? `<em>已保存：${escapeHTML(savedStatistics.meta.competition || "赛前信息草稿")}${selectedTeam(savedStatistics) ? ` · ${escapeHTML(selectedTeam(savedStatistics))}` : ""}</em>` : ""}
         </a>
       </div>
-      <p class="record-choice-note">计分与技术统计分别自动保存在本机，可随时切换并继续记录。</p>
+      <p class="record-choice-note">两种记录分别保存在本机，可随时切换。</p>
     </section>`;
 }
