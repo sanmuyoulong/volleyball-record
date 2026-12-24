@@ -181,7 +181,8 @@ export function saveRecoverySnapshot(label, force = false) {
     const snapshots = recoverySnapshots();
     snapshots.unshift({ id: `${now}`, at: new Date().toISOString(), label, state: clone(state) });
     localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshots.slice(0, 5)));
-  } catch {}
+    return true;
+  } catch { return false; }
 }
 
 // 赛事与比赛归档层。
@@ -364,7 +365,7 @@ export function createSet(number, lineups, firstServer, initialLeftTeam) {
 }
 
 export function rosterNumbers(teamIndex) {
-  return state.teams[teamIndex].roster.filter(player => player.number && player.name).map(player => player.number);
+  return state.teams[teamIndex].roster.filter(player => player.number).map(player => player.number);
 }
 
 export function playerName(teamIndex, number) {
@@ -376,7 +377,7 @@ export function liberoPlayers(teamIndex) {
   const control = state.match?.liberoControl?.[teamIndex];
   const redesignated = new Set((control?.redesignations || []).map(item => item.number));
   const unavailable = new Set(control?.unavailable || []);
-  return state.teams[teamIndex].roster.filter(player => player.number && player.name && (player.libero || redesignated.has(player.number)) && !unavailable.has(player.number));
+  return state.teams[teamIndex].roster.filter(player => player.number && (player.libero || redesignated.has(player.number)) && !unavailable.has(player.number));
 }
 
 export function isLiberoNumber(teamIndex, number) {

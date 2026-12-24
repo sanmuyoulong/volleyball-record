@@ -44,7 +44,7 @@ export function statsData(record, side) {
   const m = record.meta;
   Object.assign(data.meta, { competition: m.competition, matchNo: m.matchNo, gender: m.gender,
     date: m.date, city: m.city, venue: m.venue, homeTeam: record.teams[0].name, awayTeam: record.teams[1].name, teamSide: side });
-  if (!existed) record.teams[side === "home" ? 0 : 1].roster?.slice(0, 14).forEach((p, i) => Object.assign(data.players[i], { name: p.name, number: p.number, gender: p.gender || "" }));
+  if (!existed) record.teams[side === "home" ? 0 : 1].roster?.slice(0, 14).forEach((p, i) => Object.assign(data.players[i], { name: p.name, number: p.number, gender: p.gender || "", pid: p.pid }));
   const scores = commonScores(record);
   data.setScores = copy(scores.setScores);
   data.completedSets = copy(scores.completedSets);

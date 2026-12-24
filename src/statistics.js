@@ -13,6 +13,16 @@ import { undoCounterChange, latestCounterChange } from "./statistics-history.js"
 import { quickRecorderHTML, captureGroup, capturePlayers, captureRow, handleCaptureKey, historyLabel } from "./statistics-quick.js";
 import { activeSetterHTML, activeSetterSummaryHTML, activeSetterPlayersHTML, attackSetterLabel } from "./attack-comparison-view.js";
 
+import { bindRosterTools, bindRows, rememberTeam } from "./roster-tools.js";
+import { manageRoster } from "./roster-manager.js";
+import { playerId } from "./roster-changes.js";
+
+function statsTeam() {
+  return {name:selectedTeam(data),roster:data.players};
+}
+function manageStats(){
+  manageRoster({stats:data,update:next=>{data=next;renderStatistics();}});
+}
 let data;
 let numberBuffer = "";
 let captureMessage = "";
@@ -106,6 +116,7 @@ function renderSetup() {
       </section>
       <section class="statistics-form-section"><div class="form-heading"><div><h2>队员名单</h2><p>与原表一致，共 14 行；未参赛的行可留空，号码在本队内不能重复。</p></div><span class="form-step-number">02</span></div>
         <div class="roster-import-note statistics-roster-import-note"><span>Excel / CSV</span><p>支持第一工作表中的“号码、姓名、队伍名称、性别”列，也可直接使用计分页的名单文件。男女混合比赛需为每名队员选择男或女；未在文件中填写的性别可在导入后补充。导入前可预览，已有统计按号码保留。</p><div class="statistics-roster-import-actions"><button class="text-button" id="download-statistics-roster-template" type="button">下载 CSV 模板</button><button class="ghost-button compact" id="import-statistics-roster" type="button">导入名单</button></div></div>
+        <div class="vr-row-tools"><div class="vr-tools"></div><button type="button" class="text-button" id="fix-stat-player">名单纠错</button><span class="vr-count"></span></div>
         <div class="statistics-roster-grid">${rosterRowsHTML()}</div>
       </section>
       <section class="statistics-form-section setter-setup-section"><div class="form-heading"><div><h2>二传技术统计 <small>可选</small></h2><p>分别记录到位球传球、调整球传球与二次进攻球，最多 4 名二传队员。</p></div><span class="form-step-number">03</span></div><label class="setter-enable-label"><input id="enable-setter-statistics" name="setter-enabled" type="checkbox" ${data.setterStatistics.enabled ? "checked" : ""} />启用二传技术统计</label><div id="setter-roster-panel" ${data.setterStatistics.enabled ? "" : "hidden"}><p class="setter-setup-note">可独立填写姓名与号码，也可从本队名单带入；已有统计的队员不能清空。取消启用会隐藏二传统计，已填信息与计数保留，重新启用即可恢复。</p><div id="setter-roster-grid" class="setter-roster-grid">${setterRowsHTML()}</div></div></section>
@@ -131,6 +142,36 @@ function renderSetup() {
       }
     });
   }
+  function setupRosterRows(){
+    const grid=form.querySelector(".statistics-roster-grid");
+    const rows=Array.from(grid.querySelectorAll(".statistics-roster-row"));
+    bindRows(grid,rows);
+    const count=form.querySelector(".vr-count");
+    const refresh=()=>count.textContent=data.players.filter(p=>p.name||p.number).length+" / 14 人";
+    form.oninput=refresh;refresh();
+    rows.forEach((row,i)=>{
+      const p=data.players[i];
+      if(p.number && p.name && (GROUPS.some(g=>groupTotal(p.counts,g.key)) || window.__managedRecord?.hasOfficialScore())) {
+        row.querySelectorAll("input").forEach(el=>{el.readOnly=true;el.title="点击名单纠错可修改并保留技术数据";});
+      }
+    });
+  }
+  setupRosterRows();
+  form.querySelector("#fix-stat-player").onclick=manageStats;
+  bindRosterTools(form.querySelector(".vr-tools"),{getTeam:statsTeam,apply:result=>{
+    if(window.__managedRecord)result.teamName="";
+    if(!hasCounts && result.players.some(p=>!p.name)) {
+      data.players.forEach((p,i)=>Object.assign(p,result.players[i]||{name:"",number:"",gender:"",pid:null}));
+    }else{
+      const prepared=prepareStatisticsRosterImport(data,result);
+      data.players=prepared.players;
+      data.setStatistics=prepared.setStatistics;
+      data.attackAttribution=prepared.attackAttribution;
+    }
+    if(result.teamName)data.meta[data.meta.teamSide==="away"?"awayTeam":"homeTeam"]=result.teamName;
+    renderStatistics();
+    toast("已带入 "+result.players.length+" 人，请核对后开始统计。");
+  }});
   app.querySelector("#download-statistics-roster-template").onclick = downloadStatisticsRosterTemplate;
   app.querySelector("#import-statistics-roster").onclick = () => {
     readForm();
@@ -160,6 +201,7 @@ function renderSetup() {
   app.querySelector("#stats-gender").addEventListener("change", () => {
     readForm();
     app.querySelector(".statistics-roster-grid").innerHTML = rosterRowsHTML();
+    setupRosterRows();
     app.querySelector("#setter-roster-grid").innerHTML = setterRowsHTML();
     app.querySelector("#validation-slot").replaceChildren();
     save();
@@ -173,6 +215,8 @@ function renderSetup() {
       app.querySelector("#validation-slot").scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
+    data.players.forEach(p=>{if(p.number)p.pid ||= playerId();});
+    rememberTeam(statsTeam());
     data.screen = "table";
     renderStatistics();
     window.scrollTo(0, 0);
@@ -262,7 +306,7 @@ function renderScopedTable(recordData, data) {
   if (!data.setterStatistics.enabled && ["inSystem", "outOfSystem", "secondAttack"].includes(data.capture.group)) data.capture.group = "attack";
   const m = data.meta;
   app.innerHTML = `<section class="statistics-page page-enter ${data.capture.mode === "quick" ? "quick-mode" : ""}">
-    <div class="statistics-toolbar"><div><span class="eyebrow">TECHNICAL STATISTICS · LIVE</span><h1>技术统计</h1><p>点击 ＋ 记录一次，点击 − 纠正一次；总数自动相加，数据实时保存。</p></div><div><button class="ghost-button" id="load-statistics-demo" type="button">载入样例比赛</button><button class="ghost-button" id="edit-statistics" type="button">比赛信息与名单</button><button class="ghost-button" id="edit-statistics-scores" type="button">填写比分</button><button class="ghost-button" id="edit-statistics-signatures" type="button">填写签名</button><button class="ghost-button" id="view-statistics-analysis" type="button">分析报告</button><button class="primary-button blue" id="print-statistics" type="button">打印 / 导出 PDF</button></div></div>
+    <div class="statistics-toolbar"><div><span class="eyebrow">TECHNICAL STATISTICS · LIVE</span><h1>技术统计</h1><p>点击 ＋ 记录一次，点击 − 纠正一次；总数自动相加，数据实时保存。</p></div><div><button class="ghost-button" id="load-statistics-demo" type="button">载入样例比赛</button><button class="ghost-button" id="manage-statistics" type="button">名单纠错</button><button class="ghost-button" id="edit-statistics" type="button">比赛信息与名单</button><button class="ghost-button" id="edit-statistics-scores" type="button">填写比分</button><button class="ghost-button" id="edit-statistics-signatures" type="button">填写签名</button><button class="ghost-button" id="view-statistics-analysis" type="button">分析报告</button><button class="primary-button blue" id="print-statistics" type="button">打印 / 导出 PDF</button></div></div>
     ${setSelectorHTML(recordData)}
     ${activeSetterHTML(data)}
     <div id="statistics-capture-slot">${quickRecorderHTML(data, numberBuffer, captureMessage)}</div>
@@ -284,6 +328,7 @@ function renderScopedTable(recordData, data) {
     <p class="statistics-export-note">打印 / 导出 PDF 包含全场原始统计表、全队分析、分局对比与各已记录局的完整明细${data.setterStatistics.enabled ? "，以及二传专项分析与二传在场时进攻对比" : ""}。可先点击“分析报告”预览。</p>
     <div id="statistics-analysis-print" class="statistics-analysis-print">${statisticsReportHTML(recordData)}</div>
   </section>`;
+  app.querySelector("#manage-statistics").onclick=manageStats;
   app.querySelector("#edit-statistics").onclick = () => { recordData.screen = "setup"; renderStatistics(); window.scrollTo(0, 0); };
   app.querySelector("#edit-statistics-scores").onclick = openStatisticsScores;
   if (window.__managedRecord?.hasOfficialScore()) app.querySelector("#edit-statistics-scores").textContent = "比分引用计分";
@@ -435,7 +480,7 @@ function bindCaptureControls() {
 function onStatisticsKey(event) {
   if (data?.screen !== "table" || data.capture.mode !== "quick" || document.hidden || event.defaultPrevented
     || event.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')
-    || document.querySelector(".modal-backdrop")) return;
+    || document.querySelector(".modal-backdrop,dialog[open]")) return;
   handleCaptureKey(event, {
     undo: undoLastStatistic,
     digit(key) { if (numberBuffer.length < 3) numberBuffer += key; captureMessage = "输入号码后按 Enter 确认。"; refreshCaptureControls(); },

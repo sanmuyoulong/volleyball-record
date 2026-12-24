@@ -89,6 +89,21 @@ try {
   await page.getByText("主队技术统计", { exact: true }).click(); await page.locator("#statistics-form").waitFor(); await settle(page);
   assert.equal(await page.evaluate(() => window.__managedRecord.statistics.setScores[0][0]), "1");
   assert.equal(await page.evaluate(() => window.__managedRecord.hasOfficialScore()), true);
+  // 同一场的主队改号需回写计分和共享名单，不改动客队、游客和比分。
+  await page.locator("#fix-stat-player").click();
+  await page.locator(".vr-person").first().click();
+  await page.locator(".vr-fields input").first().fill("18");
+  await page.locator(".vr-edit input[placeholder]").fill("号码误录");
+  await page.locator("[data-confirm]").click();
+  await page.locator("dialog.vr-dialog").waitFor({state:"detached",timeout:5000});
+  await settle(page);
+  const corrected=await page.evaluate(()=>window.__managedRecord.record);
+  assert.equal(corrected.teams[0].roster[0].number,"18");
+  assert.equal(corrected.statistics.home.players[0].number,"18");
+  assert.equal(corrected.scoring.match.sets[0].onCourt[0][0],"18");
+  assert.equal(corrected.scoring.match.sets[0].onCourt[1][0],"1");
+  assert.equal(corrected.rosterBackup.teams[0].roster[0].number,"1");
+  assert.deepEqual(corrected.scoring.match.sets[0].score,[1,0]);
   await page.goto(url("console", "view=backup")); await ready("导出完整备份");
   const downloadPromise = page.waitForEvent("download"); await page.getByText("导出完整备份", { exact: true }).click(); const download = await downloadPromise;
   const backupPath = await download.path();

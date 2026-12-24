@@ -33,6 +33,7 @@ import {
   isMixedGender
 } from "./state.js";
 import { recordAuditAction, reverseLatestAction, latestReversibleAction } from "./audit.js";
+import { playerId, validateNumbers } from "./roster-changes.js";
 import { toast, modalRoot, app } from "./ui.js";
 import { shouldChangeAtEight } from "./court-sides.js";
 import { render, renderScore, openMatchEndConfirmationModal, openSetEndModal, openTimeoutModal } from "./render.js";
@@ -320,6 +321,7 @@ export function startMatch() {
   state.scoreSidesSwapped = false;
   const maxSets = state.selectedRule === "air" ? 3 : Number(state.meta.matchFormat) === 3 ? 3 : 5;
   state.meta.matchFormat = String(maxSets);
+  state.teams.forEach(t=>t.roster.forEach(p=>{if(p.number)p.pid ||= playerId();}));
   state.match = {
     startedAt: formatClock(),
     endedAt: "",
@@ -410,6 +412,7 @@ export function readSetupStep(validate) {
       team.coach = String(data.get(`coach-${teamIndex}`) || "").trim();
       team.captain = String(data.get(`captain-${teamIndex}`) || "").trim();
       team.roster = team.roster.map((player, playerIndex) => ({
+        pid: player.pid || playerId(),
         number: String(data.get(`player-number-${teamIndex}-${playerIndex}`) || "").trim(),
         name: String(data.get(`player-name-${teamIndex}-${playerIndex}`) || "").trim(),
         libero: data.has(`player-libero-${teamIndex}-${playerIndex}`),
@@ -420,8 +423,10 @@ export function readSetupStep(validate) {
     if (validate) {
       if (state.teams.some(team => !team.name)) return { ok: false, message: "请填写两支队伍的名称。" };
       for (const team of state.teams) {
-        const players = team.roster.filter(player => player.number && player.name);
-        if (players.length < currentRule().rosterMin) return { ok: false, message: `${team.name} 至少需要 ${currentRule().rosterMin} 名有号码和姓名的球员。` };
+        try { validateNumbers(team.roster); } catch(e) { return {ok:false,message:team.name+" · "+e.message}; }
+        const players = team.roster.filter(player => player.number);
+        if (isMixedGender() && players.some(p=>!p.gender)) return {ok:false,message:team.name+" 请补全性别。"};
+        if (players.length < currentRule().rosterMin) return { ok: false, message: `${team.name} 至少需要 ${currentRule().rosterMin} 名有号码的球员。` };
         if (players.length > currentRule().rosterMax) return { ok: false, message: `${team.name} 最多登记 ${currentRule().rosterMax} 名队员，请精简名单。` };
         const numbers = players.map(player => player.number);
         if (new Set(numbers).size !== numbers.length) return { ok: false, message: `${team.name} 存在重复号码。` };

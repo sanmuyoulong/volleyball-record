@@ -1,3 +1,4 @@
+import { validateNumbers } from "./roster-changes.js";
 const HEADER_ALIASES = {
   number: ["号码", "球衣号码", "队员号码", "number", "no", "no."],
   name: ["姓名", "队员姓名", "球员姓名", "player", "name"],
@@ -170,6 +171,47 @@ export async function parseXlsxBuffer(buffer) {
   }).filter(row => row.some(value => String(value ?? "").trim()));
 }
 
+// 有表头时沿用文件导入逻辑，普通文本每行只接受一个明确的球衣号码。
+export function parseRosterText(input, {maximumPlayers=14, maximumLiberos=2} = {}) {
+  const text = input.normalize("NFKC").trim();
+  const rows = parseDelimitedText(text);
+  const errors = [];
+  if (rows.length && headerIndex(rows[0], HEADER_ALIASES.number) >= 0 && headerIndex(rows[0], HEADER_ALIASES.name) >= 0) {
+    try {
+      const result = normalizeRosterRows(rows, {minimumPlayers:1,maximumPlayers,maximumLiberos});
+      validateNumbers(result.players);
+      return {...result,errors};
+    } catch (e) { return {players:[],errors:[e.message]}; }
+  }
+  const players = [], seen = new Map();
+  let captain = "";
+  text.split(/\r?\n/).forEach((raw,i) => {
+    if (!raw.trim()) return;
+    const line = raw.replace(/[，,;:、|()【】\[\]]/g," ").trim();
+    const tokens = line.split(/\s+/);
+    const role = token => /^(?:队长|C|自由人|自由防守队员|L|男|女|男子|女子)$/i.test(token);
+    const part = tokens.filter(x => !role(x)).join(" ");
+    const suffix = part.match(/^([^\d]+?)\s*#?(\d{1,3})\s*号?$/);
+    const m = part.match(/^#?(\d{1,3})\s*号?\s*([^\d]*)$/) || (suffix && [part,suffix[2],suffix[1]]);
+    const bad = msg => errors.push("第 "+(i+1)+" 行 · "+msg);
+    if (!m) return bad("请保留一个号码和一个姓名");
+    const number = m[1], name = (m[2] || "").trim();
+    if (!/^\d{1,3}$/.test(number)) return bad("号码格式不明确");
+    if (seen.has(Number(number))) bad(number+" 号与第 "+seen.get(Number(number))+" 行重复");
+    seen.set(Number(number), i+1);
+    if (tokens.some(t => /^(队长|c)$/i.test(t))) {
+      if (captain) bad("只能指定一名队长");
+      captain = number;
+    }
+    const libero = tokens.some(t => /^(L|自由人|自由防守队员)$/i.test(t));
+    const gender = tokens.map(parseGender).find(Boolean) || "";
+    players.push({number,name,gender,libero});
+  });
+  if (players.length > maximumPlayers) errors.push("最多登记 "+maximumPlayers+" 人");
+  if (players.filter(p=>p.libero).length > maximumLiberos) errors.push(maximumLiberos ? "最多两名自由人" : "五人制不设自由人");
+  return {players,captain,errors};
+}
+
 export async function parseRosterFile(file) {
   const name = String(file?.name || "").toLowerCase();
   if (name.endsWith(".csv") || name.endsWith(".tsv") || file?.type?.includes("csv")) return parseDelimitedText(await file.text());
@@ -204,6 +246,7 @@ export function normalizeRosterRows(rows, { minimumPlayers = 6, maximumPlayers =
   if (players.length > maximumPlayers) throw new Error(`当前记录表最多支持 ${maximumPlayers} 名队员，请精简名单后再导入。`);
   const numbers = players.map(player => player.number);
   if (new Set(numbers).size !== numbers.length) throw new Error("名单中存在重复号码。");
+  validateNumbers(players);
   if (players.filter(player => player.libero).length > maximumLiberos) throw new Error(maximumLiberos === 0 ? "气排球不设自由人，请移除自由人标记后再导入。" : `自由人不能超过 ${maximumLiberos} 名。`);
   if (captainMarkers.length > 1) throw new Error("名单中标记了多名队长，请只保留一名。");
   if (captainMarkers.length === 1) captain = captainMarkers[0];

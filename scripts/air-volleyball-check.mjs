@@ -67,7 +67,7 @@ try {
   await page.screenshot({ path: `tmp/air-volleyball/lineup-${suffix}.png`, fullPage: true });
   await next();
   assert.equal(await action("libero").count(), 0);
-  assert.equal(await page.locator(".rotation-cell").count(), 10);
+  assert.equal(await page.locator(".rotation-cell:not(.rotation-labels)").count(), 10);
   assert.equal(await page.locator(".libero-control").count(), 0);
   await action("plus").click();
   await action("plus").click();
@@ -129,7 +129,7 @@ try {
   assert.deepEqual((await snapshot()).match.setsWon, [2, 1]);
   await page.locator('[data-score-action="print"]').click();
   assert.equal(await page.locator("#print-document .air-sheet").count(), 3);
-  assert.equal(await page.locator("#print-document .rotation-cell").count(), 30);
+  assert.equal(await page.locator("#print-document .rotation-cell:not(.rotation-labels)").count(), 30);
   assert.equal(await page.locator("#print-document .libero-control").count(), 0);
   await page.emulateMedia({ media: "print" });
   const columns = await page.locator("#print-document .rotation-table").first().evaluate(e => getComputedStyle(e).gridTemplateColumns.split(" ").length);
@@ -196,7 +196,7 @@ try {
   await page.reload();
   assert.equal((await snapshot()).match.maxSets, 3);
   assert.equal((await snapshot()).match.sets[0].rotationIndex[0], 1);
-  assert.equal(await page.locator(".rotation-cell").count(), 10);
+  assert.equal(await page.locator(".rotation-cell:not(.rotation-labels)").count(), 10);
   assert.equal(errors.length, 0, errors.join("\n"));
   console.log(`Air volleyball ${suffix} flow passed: setup, roster import, rotation, undo, substitutions, timeouts, deuce, deciding set, confirmation, JSON and print.`);
   await context.close();

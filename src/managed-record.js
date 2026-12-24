@@ -18,11 +18,18 @@ export async function prepareManagedRecord() {
     hasOfficialScore: () => Boolean(record.scoring?.match),
     save(payload) {
       current = copy(payload);
-      const snapshot = copy(payload); pending++;
+      const snapshot = copy(payload);
+      const backupBeforeSetup=ctx.backupBeforeSetup;
+      ctx.backupBeforeSetup=false;
+      pending++;
       const label = document.querySelector("#save-label"); if (label) label.textContent = "正在保存…";
       tail = tail.then(async () => {
         if (error) throw error;
         const next = copy(record);
+        if (backupBeforeSetup) {
+          const {rosterBackup,...previous}=record;
+          next.rosterBackup=previous;
+        }
         if (mode === "score") {
           if (!locked(record)) next.meta.matchFormat = snapshot.meta.matchFormat;
           // 换边安排可在计分页按赛事规程调整；共享元信息不能覆盖刚保存的选择。
@@ -50,6 +57,19 @@ export async function prepareManagedRecord() {
         if (label) label.textContent = error ? "未保存 · 请导出备份" : pending ? "正在保存…" : `已保存 ${new Date().toLocaleTimeString("zh-CN", { hour12: false })}`;
       });
       return tail;
+    },
+    async commitRoster(change) {
+      await ctx.flush();
+      const next = change(copy(record));
+      // 只保留最近一次更正前的完整记录，避免快照嵌套。
+      const { rosterBackup, ...previous } = record;
+      next.rosterBackup = previous;
+      record = await repository.put("matches", next, record.revision);
+      ctx.record = record;
+      ctx.scoring = record.scoring ? scoreData(record) : null;
+      ctx.statistics = statsData(record, side);
+      current = copy(mode === "score" ? ctx.scoring : ctx.statistics);
+      return current;
     },
     async flush() { await tail; if (error) throw error; },
     async refreshScores() {

@@ -95,7 +95,10 @@ try {
   await context.close();
 
   const legacy = sampleStatistics();
+  // 旧版没有二传字段，也没有保存二传统计及归属的分局副本。
   delete legacy.setterStatistics;
+  delete legacy.setStatistics;
+  delete legacy.attackAttribution;
   const legacyContext = await browser.newContext();
   await legacyContext.addInitScript(saved => localStorage.setItem("volley-record-statistics-v1", JSON.stringify(saved)), legacy);
   const legacyPage = await legacyContext.newPage();

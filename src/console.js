@@ -4,6 +4,8 @@ import { repository, migrateLegacy } from "./console-repository.js";
 import { copy, id, newMatch, locked, status, commonScores, finalResult, validateFinal } from "./console-domain.js";
 import { normalizeState, defaultRoster, applyCompetitionProfile } from "./state.js";
 import { normalizeStatistics, validateStatistics } from "./statistics-state.js";
+import { bindRosterTools } from "./roster-tools.js";
+import { playerId, validateNumbers } from "./roster-changes.js";
 import { parseRosterFile, normalizeRosterRows } from "./roster-import.js";
 import { computeStandings } from "./tournament-rules.js";
 
@@ -102,23 +104,34 @@ function metaFields(m = {}, isLocked = false) {
 }
 function readMeta(values, old = {}) { const m = { ...old }; ["competition", "date", "scheduledTime", "venue", "city", "matchNo", "gender", "matchFormat"].forEach(k => { if (values.has(k)) m[k] = String(values.get(k)).trim(); }); return m; }
 function teamFields(team = {}) {
-  return `<div class="form-grid">${input("name", "队伍名称", team.name, "text", true)}${input("coach", "教练", team.coach)}${input("captain", "队长号码", team.captain)}</div><p>名单最多 14 人，可留空以后补充。男女混合比赛需要每名队员的性别。</p><label class="file-drop">导入 Excel / CSV 名单<input id="console-roster-file" type="file" accept=".xlsx,.csv"></label><p id="console-roster-preview"></p><div class="console-roster">${Array.from({ length: 14 }, (_, i) => { const p = team.roster?.[i] || {}; return `<div>${input(`number-${i}`, `${i + 1}. 号码`, p.number)}${input(`name-${i}`, "姓名", p.name)}${select(`gender-${i}`, "性别", [["", "待填写"], ["男", "男"], ["女", "女"]], p.gender)}<label><input type="checkbox" name="libero-${i}" ${p.libero ? "checked" : ""}>自由人</label></div>`; }).join("")}</div>`;
+  return `<div class="form-grid">${input("name", "队伍名称", team.name, "text", true)}${input("coach", "教练", team.coach)}${input("captain", "队长号码", team.captain)}</div><p>名单最多 14 人，可留空以后补充。男女混合比赛需要每名队员的性别。</p><div class="vr-tools"></div><label class="file-drop">导入 Excel / CSV 名单<input id="console-roster-file" type="file" accept=".xlsx,.csv"></label><p id="console-roster-preview"></p><div class="console-roster">${Array.from({ length: 14 }, (_, i) => { const p = team.roster?.[i] || {}; return `<div>${input(`number-${i}`, `${i + 1}. 号码`, p.number)}${input(`name-${i}`, "姓名", p.name)}${select(`gender-${i}`, "性别", [["", "待填写"], ["男", "男"], ["女", "女"]], p.gender)}<label><input type="checkbox" name="libero-${i}" ${p.libero ? "checked" : ""}>自由人</label></div>`; }).join("")}</div>`;
 }
 function readTeam(values, previous = {}) {
   const t = { ...copy(previous), id: previous.id || id("team"), name: String(values.get("name") || "").trim(), coach: String(values.get("coach") || "").trim(), captain: String(values.get("captain") || "").trim(), roster: [] };
   for (let i = 0; i < 14; i++) {
     const p = { number: String(values.get(`number-${i}`) || "").trim(), name: String(values.get(`name-${i}`) || "").trim(), gender: values.get(`gender-${i}`) || "", libero: values.has(`libero-${i}`) };
     if (Boolean(p.number) !== Boolean(p.name)) throw Error(`第 ${i + 1} 行需要同时填写号码和姓名。`);
+    if(p.number)p.pid=previous.roster?.find(old=>old.number===p.number && old.name===p.name)?.pid || playerId();
     t.roster.push(p);
   }
   const used = t.roster.filter(p => p.name);
   if (!t.name) throw Error("请填写队伍名称。");
-  if (new Set(used.map(p => p.number)).size !== used.length) throw Error("队员号码不能重复。");
+  validateNumbers(used);
   if (used.filter(p => p.libero).length > 2) throw Error("最多标记 2 名自由人。");
   if (t.captain && !used.some(p => p.number === t.captain)) throw Error("队长号码不在名单中。");
   return t;
 }
 function bindRosterImport(root) {
+  const fill=parsed=>{
+    parsed.players.concat(defaultRoster()).slice(0,14).forEach((p,i)=>{
+      for(const key of ["number","name","gender"])root.querySelector('[name="'+key+'-'+i+'"]').value=p[key]||"";
+      root.querySelector('[name="libero-'+i+'"]').checked=!!p.libero;
+    });
+    if(parsed.teamName)root.querySelector('[name="name"]').value=parsed.teamName;
+    if(parsed.coach)root.querySelector('[name="coach"]').value=parsed.coach;
+    root.querySelector('[name="captain"]').value=parsed.captain||"";
+  };
+  bindRosterTools(root.querySelector(".vr-tools"),{getTeam:()=>({name:root.querySelector('[name="name"]').value}),apply:fill,save:false});
   root.querySelector("#console-roster-file").onchange = async e => {
     try {
       const file = e.target.files[0]; if (!file) return;
@@ -128,8 +141,7 @@ function bindRosterImport(root) {
       const apply = document.createElement("button"); apply.type = "button"; apply.className = "ghost-button compact"; apply.textContent = "将预览名单带入表单";
       preview.append(apply);
       apply.onclick = () => {
-        parsed.players.concat(defaultRoster()).slice(0, 14).forEach((p, i) => { ["number", "name", "gender"].forEach(k => root.querySelector(`[name="${k}-${i}"]`).value = p[k] || ""); root.querySelector(`[name="libero-${i}"]`).checked = Boolean(p.libero); });
-        ["teamName", "coach", "captain"].forEach(k => { if (parsed[k]) root.querySelector(`[name="${k === "teamName" ? "name" : k}"]`).value = parsed[k]; }); apply.remove();
+        fill(parsed); apply.remove();
       };
     } catch (err) { root.querySelector("#console-error").textContent = err.message; }
   };

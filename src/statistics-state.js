@@ -93,6 +93,7 @@ function count(value) {
 export function normalizeStatistics(saved) {
   const base = initialStatistics();
   if (!saved || saved.version !== 1 || !Array.isArray(saved.players)) return base;
+  if (Array.isArray(saved.rosterLog)) base.rosterLog = saved.rosterLog;
   base.screen = saved.screen === "table" ? "table" : "setup";
   for (const key of Object.keys(base.meta)) {
     if (typeof saved.meta?.[key] === "string") base.meta[key] = saved.meta[key];
@@ -115,7 +116,7 @@ export function normalizeStatistics(saved) {
     for (const { key } of GROUPS) {
       for (const outcome of OUTCOMES) counts[key][outcome] = count(player.counts?.[key]?.[outcome]);
     }
-    return { name: String(player.name || ""), number: String(player.number || ""), gender: ["男", "女"].includes(player.gender) ? player.gender : "", counts };
+    return { ...(player.pid ? {pid:player.pid} : {}), name: String(player.name || ""), number: String(player.number || ""), gender: ["男", "女"].includes(player.gender) ? player.gender : "", counts };
   });
   base.capture = { mode: saved.capture?.mode === "quick" ? "quick" : "table", group: [...GROUPS.map(g => g.key), "inSystem", "outOfSystem", "secondAttack"].includes(saved.capture?.group) ? saved.capture.group : "attack", selectedNumber: /^\d{1,3}$/.test(String(saved.capture?.selectedNumber || "")) ? String(saved.capture.selectedNumber) : "" };
   base.counterHistory = normalizeHistory(saved.counterHistory);
@@ -182,7 +183,7 @@ export function prepareStatisticsRosterImport(data, imported) {
     numbers.add(id);
     const previous = data.players.find(p => Number(p.number) === id && p.name.trim() === name);
     const gender = ["男", "女"].includes(player.gender) ? player.gender : previous?.gender || "";
-    return { name, number, gender };
+    return { ...(previous?.pid ? {pid:previous.pid} : {}), name, number, gender };
   });
   const recorded = data.players.filter(p => GROUPS.some(g => groupTotal(p.counts, g.key) > 0));
   const teamName = String(imported.teamName || "").trim();

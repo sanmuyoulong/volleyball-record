@@ -89,6 +89,7 @@ try {
   const chip = await page.locator(".gender-chip").first().innerText();
   check("记分板显示场上男女人数", /场上 男 \d+ · 女 \d+/.test(chip), chip);
 
+  await page.locator(".sheet-rosters summary").click();
   const mix = await page.locator(".gender-mix").first().innerText();
   check("记录表名单区显示男女统计", /男 \d+ · 女 \d+/.test(mix), mix);
 

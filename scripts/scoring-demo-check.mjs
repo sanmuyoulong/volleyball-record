@@ -28,7 +28,8 @@ try {
     assert.equal(state.match.maxSets, air ? 3 : 5);
     assert.equal(state.match.setsToWin, air ? 2 : 3);
     assert.deepEqual(state.match.sets[0].score, [8, 6]);
-    assert.equal(await page.locator(".rotation-cell").count(), count * 2);
+    assert.equal(await page.locator(".rotation-cell:not(.rotation-labels)").count(), count * 2);
+    assert.equal(await page.locator("[data-pin]").count(), count * 2);
     for (let team = 0; team < 2; team++) {
       const set = state.match.sets[0];
       assert.equal(set.lineups[team].length, count);

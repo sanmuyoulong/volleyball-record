@@ -33,7 +33,7 @@ for (const filename of (await readdir(resolve(projectRoot, "src"))).filter(p => 
   imports[`volley/${filename}`] = `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 }
 
-const css = (await Promise.all(["styles.css", "src/home-stage.css", "assets/workspace.css", "assets/home.css", "assets/legal.css"].map(path => readFile(resolve(projectRoot, path), "utf8")))).join("\n").replace(/<\/style/gi, "<\\/style");
+const css = (await Promise.all(["styles.css", "src/home-stage.css", "assets/workspace.css", "assets/roster.css", "assets/home.css", "assets/legal.css"].map(path => readFile(resolve(projectRoot, path), "utf8")))).join("\n").replace(/<\/style/gi, "<\\/style");
 if (/url\s*\(/i.test(css)) throw Error("CSS gained external resources; inline them before making the offline release.");
 const icon = (await readFile(resolve(projectRoot, "assets/favicon.ico"))).toString("base64");
 const attribution = { statement: "源码公开，按项目许可使用", github: "https://github.com/sanmuyoulong/volleyball-record", license: "Volley Record 源码公开与使用许可 v1.0" };

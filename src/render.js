@@ -59,6 +59,9 @@ import { normalizeRosterRows, parseRosterFile } from "./roster-import.js";
 import { currentRule, rotationLabels, selectCompetitionProfile } from "./state.js";
 import { COURT_SOURCES, courtPolicyLabel, courtPolicyDescription, needsDecidingCourtChoice, scoreTeamOrder } from "./court-sides.js";
 
+import { bindRosterTools, bindRows, rememberTeam } from "./roster-tools.js";
+import { manageRoster } from "./roster-manager.js";
+import { courtHTML, bindCourt, bindLineups } from "./rotation-view.js";
 import { pointCell } from "./point-strip.js";
 
 let renderedScreen;
@@ -180,7 +183,7 @@ export function teamForm() {
   const mixed = isMixedGender();
   return `
     ${setupHeading("球队名单", `${mixed ? "混合比赛请为每名队员选择性别；" : ""}号码在同一队内必须唯一；${currentRule().liberoMax ? "L 表示自由人。" : "气排球每队登记 5–10 人，不设自由人。"}`, 2)}
-    <div class="roster-import-note"><span>Excel / CSV</span><p>可分别为 A、B 队导入名单。支持第一工作表中的“号码、姓名${mixed ? "、性别" : ""}${currentRule().liberoMax ? "、自由人" : ""}、队长、队伍名称、主教练”等列。</p><button class="text-button" type="button" data-action="download-roster-template">下载 CSV 模板</button></div>
+    <div class="roster-import-note"><span>快速录入</span><p>粘贴微信或表格名单，也可按回车连续填写。点 C 选队长，姓名可在比赛结束前补齐。</p><button class="text-button" type="button" data-action="download-roster-template">下载 CSV 模板</button></div>
     <div class="team-editor-grid">
       ${state.teams.map((team, teamIndex) => teamEditor(team, teamIndex)).join("")}
     </div>
@@ -192,14 +195,16 @@ export function teamEditor(team, teamIndex) {
   return `
     <section class="team-editor">
       <div class="team-editor-head"><span class="team-letter">${teamIndex === 0 ? "A" : "B"}</span><input name="team-name-${teamIndex}" value="${escapeHTML(team.name)}" placeholder="队伍名称" aria-label="${teamIndex === 0 ? "A" : "B"}队名称" /><button class="ghost-button compact" type="button" data-action="import-roster" data-team="${teamIndex}">导入名单</button></div>
-      <div class="roster-head ${mixed ? "with-gender" : ""} ${currentRule().liberoMax ? "" : "without-libero"}"><span>号码</span><span>队员姓名</span>${currentRule().liberoMax ? "<span>自由人</span>" : ""}${mixed ? "<span>性别</span>" : ""}</div>
+      <div class="vr-row-tools"><div class="vr-tools"></div><span class="vr-count"></span></div>
+      <div class="roster-head ${mixed ? "with-gender" : ""} ${currentRule().liberoMax ? "" : "without-libero"}"><span>号码</span><span>队员姓名</span><span>队长</span>${currentRule().liberoMax ? "<span>自由人</span>" : ""}${mixed ? "<span>性别</span>" : ""}</div>
       <div class="roster-list">
         ${team.roster.map((player, playerIndex) => `
           <div class="roster-row ${mixed ? "with-gender" : ""} ${currentRule().liberoMax ? "" : "without-libero"}">
             <input name="player-number-${teamIndex}-${playerIndex}" value="${escapeHTML(player.number)}" inputmode="numeric" aria-label="球员号码" />
-            <input name="player-name-${teamIndex}-${playerIndex}" value="${escapeHTML(player.name)}" aria-label="球员姓名" />
+            <div class="vr-name-cell"><input name="player-name-${teamIndex}-${playerIndex}" value="${escapeHTML(player.name)}" aria-label="球员姓名" /><button type="button" data-clear-row aria-label="清空第 ${playerIndex+1} 行">×</button></div>
+            <button type="button" data-captain aria-label="设为队长">C</button>
             ${currentRule().liberoMax ? `<label><input name="player-libero-${teamIndex}-${playerIndex}" type="checkbox" ${player.libero ? "checked" : ""} /> L</label>` : ""}
-            ${mixed ? `<select name="player-gender-${teamIndex}-${playerIndex}" aria-label="球员性别">${GENDERS.map(value => `<option ${player.gender === value ? "selected" : ""}>${value}</option>`).join("")}</select>` : ""}
+            ${mixed ? `<select name="player-gender-${teamIndex}-${playerIndex}" aria-label="球员性别"><option value="">待选</option>${GENDERS.map(value => `<option ${player.gender === value ? "selected" : ""}>${value}</option>`).join("")}</select>` : ""}
           </div>`).join("")}
       </div>
       <div class="team-footer-fields">
@@ -262,6 +267,38 @@ export function setupActions(step, final = false) {
 }
 
 export function bindSetupActions() {
+  const persist = () => { readSetupStep(false); saveState(); };
+  const form = app.querySelector("#setup-form");
+  form.onsubmit = e => e.preventDefault();
+  form.oninput = persist;
+  bindLineups(form);
+  form.querySelectorAll(".team-editor").forEach((root,t)=>{
+    const captain=root.querySelector('[name^="captain-"]');
+    bindRows(root,Array.from(root.querySelectorAll(".roster-row")),captain);
+    root.querySelectorAll("[data-clear-row]").forEach((button,i)=>button.onclick=()=>{
+      const team=state.teams[t],n=team.roster[i].number;
+      if(n===team.captain)team.captain="";
+      team.roster.splice(i,1);
+      team.roster.push(defaultRoster(1)[0]);
+      state.firstLineups[t]=state.firstLineups[t].map(x=>x===n?"":x);
+      renderSetup();saveState();
+    });
+    root.querySelectorAll('[name^="player-number-"]').forEach((input,i)=>{
+      let keepCaptain=false,positions=[];
+      input.addEventListener("focus",()=>{
+        keepCaptain=!!input.value && captain.value===input.value;
+        positions=state.firstLineups[t].map((n,j)=>n && n===input.value ? j : -1).filter(j=>j>=0);
+      });
+      input.addEventListener("input",()=>{
+        if(keepCaptain)captain.value=input.value;
+        positions.forEach(j=>state.firstLineups[t][j]=input.value);
+      });
+    });
+    bindRosterTools(root.querySelector(".vr-tools"),{
+      getTeam:()=>{readSetupStep(false);return state.teams[t];},
+      apply:result=>applyRoster(t,result),max:currentRule().rosterMax,liberos:currentRule().liberoMax
+    });
+  });
   app.querySelector('[data-action="back"]').addEventListener("click", () => {
     readSetupStep(false);
     if (state.setupStep === 1) {
@@ -274,7 +311,7 @@ export function bindSetupActions() {
   const demoRoster = app.querySelector('[data-action="demo-roster"]');
   if (demoRoster) demoRoster.addEventListener("click", () => {
     applyDemoRosters();
-    renderSetup();
+    renderSetup(); saveState();
   });
   app.querySelector('[data-action="download-roster-template"]')?.addEventListener("click", downloadRosterTemplate);
   app.querySelectorAll('[data-action="import-roster"]').forEach(button => button.addEventListener("click", () => {
@@ -292,6 +329,7 @@ export function bindSetupActions() {
     }
     if (window.__managedRecord?.record.manualResult?.setScores.some(pair => pair.some(v => v !== "")) && !confirm("开始正式计分后，共同比分将改为引用计分记录，并从第一局 0:0 开始；旧手动比分仍保留在备份中。确定开始？")) return;
     startMatch();
+    state.teams.forEach(t=>rememberTeam(t));
   });
 }
 
@@ -345,8 +383,15 @@ export function openRosterImportModal(teamIndex) {
   });
   confirm.addEventListener("click", () => {
     if (!imported) return;
+    applyRoster(teamIndex,imported);
+  });
+}
+
+function applyRoster(teamIndex,imported) {
+    const letter=teamIndex?"B":"A";
     const team = state.teams[teamIndex];
     const numbers = imported.players.map(player => player.number);
+    state.firstLineups[teamIndex].fill("");
     if (!window.__managedRecord) team.name = imported.teamName || team.name;
     team.coach = imported.coach || team.coach;
     team.captain = imported.captain || (numbers.includes(team.captain) ? team.captain : "");
@@ -355,7 +400,6 @@ export function openRosterImportModal(teamIndex) {
     renderSetup();
     saveState();
     toast(`${letter} 队已导入 ${imported.players.length} 名队员。${team.captain ? "" : " 请补充队长号码。"}`);
-  });
 }
 
 export function openDataManager() {
@@ -409,6 +453,7 @@ export function renderScore() {
   const profile = currentProfile();
   const sheetView = scoreViewOverride ? scoreViewOverride === "sheet" : wideSheet.matches;
   // Compare by team, since the same side can display either team after a court change.
+  const pins=new Map(Array.from(content.querySelectorAll("[data-pin]"),el=>[el.dataset.pin,el.getBoundingClientRect()]));
   const previousScores = content.dataset.setNumber === String(set.number)
     ? Array.from(content.querySelectorAll(".team-score"), el => [el.dataset.team, el.querySelector(".big-score").textContent])
     : [];
@@ -427,6 +472,7 @@ export function renderScore() {
       </div>
       <div class="match-toolbar-actions">
         ${state.match.endingPending && !state.match.ended ? '<button class="primary-button compact" type="button" data-score-action="confirm-end">确认比赛结束</button>' : ""}
+        <button class="ghost-button compact vr-manage" data-score-action="manage-roster">${state.match.ended?"赛后名单纠错":"名单管理"}</button>
         <details class="match-documents" ${window.innerWidth > 600 ? "open" : ""}><summary>比赛资料</summary><div><button class="ghost-button compact" type="button" data-score-action="print">导出完整比赛 PDF</button>
         <button class="ghost-button compact" type="button" data-score-action="edit-info">查看赛前信息</button></div></details>
       </div>
@@ -440,11 +486,13 @@ export function renderScore() {
     <div class="match-grid">
       <div>
         ${scoreboardHTML(set)}
+        ${courtHTML(set)}
         ${sheetView ? sheetHTML(viewed) : '<button class="sheet-open ghost-button" data-score-action="sheet-view">查看本局原表 →</button>'}
       </div>
       ${operationsHTML(set)}
     </div>`;
   bindScoreActions();
+  bindCourt(content,pins);
   for (const [team, before] of previousScores) {
     if (String(set.score[team]) !== before) {
       content.querySelector(`.team-score[data-team="${team}"] .big-score`).classList.add("score-changed");
@@ -564,7 +612,7 @@ export function sheetHTML(set, printMode = false) {
       ${currentRule().liberoMax ? liberoControlHTML(set) : ""}
       ${sanctionControlHTML(set)}
       <div class="sheet-summary">
-        <div class="summary-events"><h4>备　注 / 自动记录</h4>${set.substitutions.flat().length ? set.substitutions.flat().map(sub => `<p>第 ${set.number} 局 · ${escapeHTML(sub.team)}：${escapeHTML(sub.out)} 号下，${escapeHTML(sub.in)} 号上（${escapeHTML(sub.score)}）</p>`).join("") : "<p>本局暂无普通换人记录。</p>"}${set.courtChanged ? "<p>决胜局领先队达到 8 分，已记录交换场区。</p>" : ""}${state.match.auditLog.filter(entry => entry.type === "correction" && entry.setNumber === set.number).map(entry => `<p>纠错：${escapeHTML(entry.label)}；原因：${escapeHTML(entry.meta?.reason || "—")}</p>`).join("")}</div>
+        <div class="summary-events"><h4>备　注 / 自动记录</h4>${set.substitutions.flat().length ? set.substitutions.flat().map(sub => `<p>第 ${set.number} 局 · ${escapeHTML(sub.team)}：${escapeHTML(sub.out)} 号下，${escapeHTML(sub.in)} 号上（${escapeHTML(sub.score)}）</p>`).join("") : "<p>本局暂无普通换人记录。</p>"}${set.courtChanged ? "<p>决胜局领先队达到 8 分，已记录交换场区。</p>" : ""}${state.match.auditLog.filter(entry => ["correction","roster"].includes(entry.type) && entry.setNumber === set.number).map(entry => `<p>纠错：${escapeHTML(entry.label)}；原因：${escapeHTML(entry.meta?.reason || "—")}</p>`).join("")}</div>
         <div class="match-results"><h4>比　赛　结　果</h4>${state.match.sets.map(item => `<div class="result-row"><b>${item.number}</b><span>${item.endTime ? `${item.startTime}–${item.endTime}` : "进行中"}</span><strong>${item.score[0]}</strong><strong>${item.score[1]}</strong></div>`).join("")}</div>
       </div>
     </section>`;
@@ -598,7 +646,7 @@ export function sheetPersonnelHTML(set) {
     <div class="sheet-section-label">双方名单 · 教练员 · 第 ${set.number} 局轮次表</div>
     <div class="sheet-team-details">
       ${state.teams.map((team, teamIndex) => {
-        const players = team.roster.filter(player => player.number && player.name);
+        const players = team.roster.filter(player => player.number);
         return `<article class="sheet-roster-card">
           <div class="sheet-roster-head ${mixed ? "with-gender" : ""}"><span>${teamIndex === 0 ? "A" : "B"}</span><strong>${escapeHTML(team.name)}</strong><small><b>主教练</b> ${escapeHTML(team.coach || "—")}</small>${mixed ? `<em class="gender-mix">${genderCountText(players)}</em>` : ""}</div>
           <div class="sheet-lineup-summary">${rotationLabels().map((position, index) => `<span><b>${position}</b>${escapeHTML(set.lineups[teamIndex][index])}</span>`).join("")}</div>
@@ -689,6 +737,18 @@ export function rotationCellHTML(teamIndex, positionIndex, set) {
   </div>`;
 }
 
+function openTeamManager(initialSide=0) {
+  manageRoster({score:state,initialSide,update:next=>{replaceState(next);render();},
+    reopen:()=>{
+      if(window.__managedRecord) {
+        window.__managedRecord.backupBeforeSetup=true;
+      } else if(!saveRecoverySnapshot("返回赛前修改前",true)) {
+        return toast("无法保存赛前备份，请先导出并检查存储空间。","error");
+      }
+      state.match=null;state.setupStep=2;state.screen="setup";render();
+    }});
+}
+
 export function bindScoreActions() {
   app.querySelectorAll("[data-sheet-team]").forEach(button => button.onclick = () => {
     const keyboard = button.matches(":focus-visible");
@@ -698,6 +758,7 @@ export function bindScoreActions() {
   app.querySelectorAll("[data-score-action]").forEach(button => button.addEventListener("click", () => {
     const action = button.dataset.scoreAction;
     const team = Number(button.dataset.team);
+    if (action === "manage-roster") openTeamManager();
     if (action === "sheet-view" || action === "button-view") {
       scoreViewOverride = action === "sheet-view" ? "sheet" : "buttons";
       renderScore();
@@ -837,7 +898,7 @@ export function openLiberoRedesignationModal(teamIndex) {
   const available = liberoPlayers(teamIndex);
   const active = set.liberoState[teamIndex].active;
   const designatedNumbers = new Set(allDesignatedLiberoNumbers(teamIndex));
-  const candidates = team.roster.filter(player => player.number && player.name && !set.onCourt[teamIndex].includes(player.number) && !designatedNumbers.has(player.number) && player.number !== active?.regular);
+  const candidates = team.roster.filter(player => player.number && !set.onCourt[teamIndex].includes(player.number) && !designatedNumbers.has(player.number) && player.number !== active?.regular);
   modalRoot.innerHTML = `<div class="modal-backdrop"><section class="modal"><div class="modal-head"><div><h2>${escapeHTML(team.name)} 自由人无法继续 / 重新指定</h2><p>被宣布无法继续的自由人本场不得再次参赛。仍有另一名可用自由人时，不允许重新指定。</p></div><button class="icon-button" id="close-modal" type="button">×</button></div><div class="form-grid"><div class="field full"><label>无法继续比赛的自由人</label><select id="unavailable-libero"><option value="">请选择</option>${available.map(player => `<option value="${escapeHTML(player.number)}">${escapeHTML(player.number)} · ${escapeHTML(player.name)}${active?.libero === player.number ? "（当前在场）" : ""}</option>`).join("")}</select></div><div class="field full"><label>重新指定的新自由人</label><select id="redesignated-libero"><option value="">暂不重新指定</option>${candidates.map(player => `<option value="${escapeHTML(player.number)}">${escapeHTML(player.number)} · ${escapeHTML(player.name)}</option>`).join("")}</select></div><div class="field full"><label>原因</label><input id="libero-unavailable-reason" placeholder="例如：受伤 / 患病 / 被驱逐 / 被取消比赛资格" /></div></div><div class="rule-note"><span>i</span><p>重新指定者必须在当前场外，且不能是场上自由人的对应常规替换球员。进一步的重新指定仍会保留完整记录。</p></div><div id="modal-validation"></div><div class="modal-actions"><button class="ghost-button" id="cancel-modal" type="button">取消</button><button class="primary-button blue" id="confirm-redesignation" type="button">确认登记</button></div></section></div>`;
   const close = () => modalRoot.replaceChildren();
   modalRoot.querySelector("#close-modal").addEventListener("click", close);
@@ -895,6 +956,7 @@ export function openLineupModal(nextNumber) {
   const courtChoice = needsCourtChoice ? `<div class="field"><label for="next-left-team">决胜局重新掷币后，哪队在左侧？</label><select id="next-left-team"><option value="">请选择掷币结果</option>${state.teams.map((team, index) => `<option value="${index}">${escapeHTML(team.name)} 在左</option>`).join("")}</select></div>` : "";
   const suggestedServer = isDecidingSet ? 0 : 1 - previous.firstServer;
   modalRoot.innerHTML = `<div class="modal-backdrop"><section class="modal wide"><div class="modal-head"><div><h2>第 ${nextNumber} 局位置轮次表</h2><p>${needsCourtChoice ? "决胜局应重新掷币，请确认场区和首先发球的队伍。" : (isDecidingSet ? "按 VNL 2026 安排沿用上一局场区，请确认首先发球的队伍。" : "请按教练提交的位置表重新填写，系统不会沿用上一局换人关系。")}</p></div></div>${setHistoryHTML(true)}<div class="lineup-modal-grid">${state.teams.map((team, index) => lineupCard(team, index, suggestedLineups[index], "next")).join("")}</div>${courtChoice}<div class="serve-choice">${state.teams.map((team, index) => `<label><input type="radio" name="nextServer" value="${index}" ${suggestedServer === index ? "checked" : ""} /> ${escapeHTML(team.name)} 先发球</label>`).join("")}</div><div id="modal-validation"></div><div class="modal-actions"><button class="primary-button blue" id="start-next-set" type="button">确认轮次并开始第 ${nextNumber} 局</button></div></section></div>`;
+  bindLineups(modalRoot);
   modalRoot.querySelector("#start-next-set").addEventListener("click", () => {
     const lineups = state.teams.map((_, teamIndex) => rotationLabels().map((__, positionIndex) => modalRoot.querySelector(`[name="next-lineup-${teamIndex}-${positionIndex}"]`).value.trim()));
     for (let teamIndex = 0; teamIndex < 2; teamIndex++) {
@@ -945,6 +1007,12 @@ export function openMatchEndConfirmationModal() {
   checks.forEach(input => input.addEventListener("change", update));
   modalRoot.querySelector("#review-result").addEventListener("click", () => modalRoot.replaceChildren());
   confirm.addEventListener("click", () => {
+    const missing=state.teams.findIndex(t=>t.roster.some(p=>p.number && !p.name));
+    if(missing>=0){
+      modalRoot.querySelector("#end-confirmation-validation").innerHTML='<div class="validation-banner">有队员尚未填写姓名。<button class="text-button" id="complete-names">前往补全</button></div>';
+      modalRoot.querySelector("#complete-names").onclick=()=>{modalRoot.replaceChildren();openTeamManager(missing);};
+      return;
+    }
     const endTime = modalRoot.querySelector("#confirmed-end-time").value;
     if (!endTime) {
       modalRoot.querySelector("#end-confirmation-validation").innerHTML = '<div class="validation-banner">请填写正式结束时间。</div>';
