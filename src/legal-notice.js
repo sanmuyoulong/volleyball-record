@@ -22,6 +22,14 @@ export function mountLegalNotice() {
   footer.className = "legal-notice";
   footer.setAttribute("aria-label", "使用与版权声明");
   footer.innerHTML = legalNoticeHTML();
+  if (["volleyrecord.cn", "www.volleyrecord.cn"].includes(location.hostname)) {
+    const filing = document.createElement("a");
+    filing.href = "https://beian.miit.gov.cn/";
+    filing.textContent = "沪ICP备2026068258号-1";
+    filing.target = "_blank";
+    filing.rel = "noopener noreferrer";
+    footer.querySelector(".legal-summary").firstElementChild.after(filing);
+  }
   document.body.append(footer);
   const openFromHash = () => { if (location.hash === "#usage-copyright") footer.querySelector("details").open = true; };
   openFromHash();

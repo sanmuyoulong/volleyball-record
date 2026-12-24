@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { launchBrowser } from "./_browser.mjs";
@@ -57,5 +57,20 @@ try {
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, [], "Offline notice must not load remote assets");
+  if (!offline) {
+    // 在本地模拟域名，避免访问生产环境或依赖外网。
+    const source = await readFile(new URL("../src/legal-notice.js", import.meta.url), "utf8");
+    await page.route("**/*", route => route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `<!doctype html><body><script type="module">${source}</script></body>`
+    }));
+    for (const host of ["volleyrecord.cn", "www.volleyrecord.cn", "preview.volleyrecord.cn"]) {
+      await page.goto(`https://${host}/`);
+      await page.locator("#legal-notice").waitFor({ state: "attached" });
+      const link = page.locator('#legal-notice a[href="https://beian.miit.gov.cn/"]');
+      assert.equal(await link.count(), host === "preview.volleyrecord.cn" ? 0 : 1, host);
+      if (await link.count()) assert.equal(await link.textContent(), "沪ICP备2026068258号-1");
+    }
+  }
   console.log(`${offline ? "Offline" : "Web"}: notices across routes, expandable terms, mobile, deep link, and scoring/statistics PDF fixtures passed.`);
 } finally { await browser.close(); }
